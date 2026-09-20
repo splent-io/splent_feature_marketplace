@@ -1,3 +1,4 @@
+import os
 from flask import abort, redirect, render_template, request, url_for
 
 from splent_io.splent_feature_marketplace import marketplace_bp
@@ -106,7 +107,11 @@ def detail(short):
     elif isinstance(github, dict) and github.get("url"):
         repo_url = github["url"]
     else:
-        repo_url = f"https://github.com/{feature.get('org')}/{feature.get('repo')}"
+        # No URL in the index: build one from the configured forge, not a
+        # hardcoded github.com. The product carries SPLENT_FORGE_HOST; it
+        # falls back to github.com only when unset, matching the CLI.
+        forge_host = os.getenv("SPLENT_FORGE_HOST") or "github.com"
+        repo_url = f"https://{forge_host}/{feature.get('org')}/{feature.get('repo')}"
 
     # Distribution is two independent axes. A feature is in this catalog
     # because it has a released git tag, which says nothing about PyPI: the
