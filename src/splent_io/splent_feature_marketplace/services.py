@@ -24,7 +24,7 @@ import urllib.request
 
 from flask import current_app, has_app_context
 
-DEFAULT_INDEX_URL = "https://splent-io.github.io/splent_index/index.json"
+DEFAULT_INDEX_URL = "https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json"
 # How long a fetched index is reused. Short on purpose: what a developer
 # publishes has to show up here without anyone restarting anything, and a
 # static JSON on a CDN is cheap to re-read. Products can raise it.
