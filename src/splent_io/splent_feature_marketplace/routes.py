@@ -94,6 +94,20 @@ def publish():
     return render_template("marketplace/publish.html")
 
 
+def repo_url_for(feature: dict) -> str:
+    """The repository link of a feature sheet."""
+    github = feature.get("github")
+    if isinstance(github, str) and github:
+        return github
+    if isinstance(github, dict) and github.get("url"):
+        return github["url"]
+    # No URL in the index (a --local build): build one from the configured
+    # forge. The product carries SPLENT_FORGE_HOST; when it is unset this
+    # falls back to git.splent.io, the CLI's default forge.
+    forge_host = os.getenv("SPLENT_FORGE_HOST") or "git.splent.io"
+    return f"https://{forge_host}/{feature.get('org')}/{feature.get('repo')}"
+
+
 @marketplace_bp.route("/marketplace/<short>", methods=["GET"])
 def detail(short):
     """Full feature sheet: contract, dependencies, install command."""
@@ -101,17 +115,7 @@ def detail(short):
     if feature is None:
         abort(404)
 
-    github = feature.get("github")
-    if isinstance(github, str) and github:
-        repo_url = github
-    elif isinstance(github, dict) and github.get("url"):
-        repo_url = github["url"]
-    else:
-        # No URL in the index: build one from the configured forge, not a
-        # hardcoded github.com. The product carries SPLENT_FORGE_HOST; it
-        # falls back to github.com only when unset, matching the CLI.
-        forge_host = os.getenv("SPLENT_FORGE_HOST") or "github.com"
-        repo_url = f"https://{forge_host}/{feature.get('org')}/{feature.get('repo')}"
+    repo_url = repo_url_for(feature)
 
     # Distribution is two independent axes. A feature is in this catalog
     # because it has a released git tag, which says nothing about PyPI: the
