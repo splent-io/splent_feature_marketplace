@@ -6,6 +6,8 @@ request/response cycles. The MarketplaceService index is patched with the
 sample index (see tests/conftest.py) so no network access happens.
 """
 
+import re
+
 
 def _html(response):
     return response.data.decode("utf-8")
@@ -56,7 +58,11 @@ def test_detail_shows_contract_and_install_command(test_client, stub_index):
     response = test_client.get("/marketplace/events")
     assert response.status_code == 200
     html = _html(response)
-    assert "splent feature:install splent-io/splent_feature_events" in html
+    # The command is drawn one argument per span so it wraps between words;
+    # what the Copy button takes is the code element's text.
+    code = re.search(r'<code id="mk-install-cmd">(.*?)</code>', html, re.S).group(1)
+    text = " ".join(re.sub(r"<[^>]+>", "", code).split())
+    assert text == "splent feature:install splent-io/splent_feature_events"
     assert "EventsService" in html
     assert "Event" in html
     assert "/events/&lt;slug&gt;" in html or "/events/<slug>" in html
@@ -141,6 +147,32 @@ def test_publish_page_explains_the_release_and_registry_flow(test_client, stub_i
     assert "splent feature:release" in html
     assert "splent-io/splent_index" in html
     assert "https://docs.splent.io/marketplace/publishing" in html
+
+
+def test_publish_page_names_the_configured_forge_not_github(test_client, stub_index):
+    app = test_client.application
+    previous = app.config.get("SPLENT_FORGE_HOST")
+    app.config["SPLENT_FORGE_HOST"] = "git.example.org"
+    try:
+        html = _html(test_client.get("/marketplace/publish"))
+    finally:
+        app.config["SPLENT_FORGE_HOST"] = previous
+    assert "github" not in html.lower()
+    assert "on git.example.org" in html
+
+
+def test_a_feature_sheet_names_where_its_code_is(test_client, stub_index):
+    # events is a workspace entry in the sample index.
+    html = _html(test_client.get("/marketplace/events"))
+    assert "Local workspace" in html
+
+
+def test_spl_names_link_to_their_page_when_the_registry_is_installed(
+    test_client, stub_index
+):
+    installed = "spl_registry.detail" in test_client.application.view_functions
+    html = _html(test_client.get("/marketplace/spls"))
+    assert ('href="/marketplace/spls/cms_spl"' in html) is installed
 
 
 def test_publish_is_not_swallowed_by_the_detail_route(test_client, stub_index):

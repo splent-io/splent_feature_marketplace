@@ -1,10 +1,81 @@
 import os
-from flask import abort, redirect, render_template, request, url_for
+from urllib.parse import urlparse
+
+from flask import (
+    abort,
+    current_app,
+    has_app_context,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
+from flask_babel import gettext as _
 
 from splent_io.splent_feature_marketplace import marketplace_bp
+from splent_io.splent_feature_marketplace.services import DEFAULT_FORGE_HOST
 from splent_framework.services.service_locator import service_proxy
 
 marketplace_service = service_proxy("MarketplaceService")
+
+# Where the shared index lives on the default forge. A product whose index is
+# served from a forge points at that repository instead (index_repository).
+DEFAULT_INDEX_REPOSITORY = "splent-io/splent_index"
+
+
+def forge_host() -> str:
+    """The forge this product's features live on.
+
+    The product's config wins, then the environment the CLI reads
+    (SPLENT_FORGE_HOST), then the CLI's own default.
+    """
+    if has_app_context():
+        configured = current_app.config.get("SPLENT_FORGE_HOST")
+        if configured:
+            return str(configured)
+    return os.getenv("SPLENT_FORGE_HOST") or DEFAULT_FORGE_HOST
+
+
+def source_label(feature: dict, repo_url: str) -> str | None:
+    """What the Source row of a feature sheet says.
+
+    The index records "github" for any entry read at a released tag, a name
+    kept from before the forge was configurable. The reader is told where
+    the code actually is: the host of the repository link beside it.
+    """
+    source = feature.get("source")
+    if not source:
+        return None
+    if source == "workspace":
+        return _("Local workspace")
+    return urlparse(repo_url or "").netloc or None
+
+
+def index_repository(index_url: str, forge: str) -> tuple[str, str]:
+    """The repository holding the index registry, as (url, "org/repo").
+
+    A forge serves a raw file at <repo>/raw/..., so an index read from one
+    names its own repository. An index served from anywhere else falls back
+    to the default index repository on the configured forge.
+    """
+    parsed = urlparse(index_url or "")
+    path = parsed.path
+    if parsed.scheme and parsed.netloc and "/raw/" in path:
+        repo_path = path.split("/raw/", 1)[0].strip("/")
+        if repo_path.count("/") == 1:
+            return f"{parsed.scheme}://{parsed.netloc}/{repo_path}", repo_path
+    return f"https://{forge}/{DEFAULT_INDEX_REPOSITORY}", DEFAULT_INDEX_REPOSITORY
+
+
+def spl_detail_url(name: str) -> str | None:
+    """The page of one product line, when the product installs the registry.
+
+    SOFT dependency on spl_registry, like the configurator link below: the
+    endpoint is looked up at runtime and never imported.
+    """
+    if "spl_registry.detail" not in current_app.view_functions:
+        return None
+    return url_for("spl_registry.detail", name=name)
 
 
 @marketplace_bp.route("/marketplace", methods=["GET"])
@@ -34,7 +105,7 @@ def index():
 def spls():
     """The SPLs of the index, with their mandatory/optional/alternative features."""
     # An SPL model may reference features that are not published in the index
-    # (e.g. only on GitHub/PyPI): those render as unlinked "external" chips
+    # (e.g. only on a forge or PyPI): those render as unlinked "external" chips
     # instead of pointing to a detail page that would 404.
     known_shorts = {
         feature.get("short") for feature in marketplace_service.all_features()
@@ -43,8 +114,6 @@ def spls():
     # CTA only renders when the product actually installs it. The URL is
     # built here (not in the template) so the reference stays behind the
     # runtime guard.
-    from flask import current_app
-
     has_configurator = "configurator.configure" in current_app.view_functions
     spl_views = []
     for spl in marketplace_service.spls():
@@ -79,6 +148,7 @@ def spls():
                     if has_configurator
                     else None
                 ),
+                "detail_url": spl_detail_url(spl.get("name")),
             }
         )
     return render_template("marketplace/spls.html", spls=spl_views)
@@ -86,12 +156,22 @@ def spls():
 
 @marketplace_bp.route("/marketplace/publish", methods=["GET"])
 def publish():
-    """How third parties publish: release on GitHub + PR to the registry.
+    """How third parties publish: release a tag on their forge, then a pull
+    request to the index registry.
 
     Static rules outrank converter rules in werkzeug, so this never falls
     through to detail(<short>) even though both share the prefix.
     """
-    return render_template("marketplace/publish.html")
+    forge = forge_host()
+    registry_url, registry_label = index_repository(
+        current_app.config.get("SPLENT_INDEX_URL", ""), forge
+    )
+    return render_template(
+        "marketplace/publish.html",
+        forge=forge,
+        registry_url=registry_url,
+        registry_label=registry_label,
+    )
 
 
 def repo_url_for(feature: dict) -> str:
@@ -102,10 +182,8 @@ def repo_url_for(feature: dict) -> str:
     if isinstance(github, dict) and github.get("url"):
         return github["url"]
     # No URL in the index (a --local build): build one from the configured
-    # forge. The product carries SPLENT_FORGE_HOST; when it is unset this
-    # falls back to git.splent.io, the CLI's default forge.
-    forge_host = os.getenv("SPLENT_FORGE_HOST") or "git.splent.io"
-    return f"https://{forge_host}/{feature.get('org')}/{feature.get('repo')}"
+    # forge (see forge_host).
+    return f"https://{forge_host()}/{feature.get('org')}/{feature.get('repo')}"
 
 
 @marketplace_bp.route("/marketplace/<short>", methods=["GET"])
@@ -136,6 +214,7 @@ def detail(short):
         "marketplace/detail.html",
         feature=feature,
         repo_url=repo_url,
+        source_label=source_label(feature, repo_url),
         pypi_version=pypi_version,
         pypi_has_current=pypi_has_current,
         on_pypi=on_pypi,

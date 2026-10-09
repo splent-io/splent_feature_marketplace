@@ -1,16 +1,10 @@
 {% extends "public_base.html" %}
 {% import "marketplace/_macros.html" as mk %}
 
-{% block title %}{{ feature.short }} · {{ _("Marketplace") }}{% endblock %}
+{% block title %}{{ feature.short }}{% endblock %}
 
 {% block content %}
 <div class="container">
-
-    <nav class="store-crumbs" aria-label="{{ _('Breadcrumb') }}">
-        <a href="{{ url_for('marketplace.index') }}">{{ _("Marketplace") }}</a>
-        <span aria-hidden="true"> / </span>
-        <span>{{ feature.short }}</span>
-    </nav>
 
     <header class="store-detail-head">
         {{ mk.monogram(feature.short, large=true) }}
@@ -120,7 +114,7 @@
                 <p class="store-install__title">{{ mk.icon("terminal") }}{{ _("Install") }}</p>
                 <div class="store-terminal">
                     <span class="store-terminal__prompt">$</span>
-                    <code id="mk-install-cmd">{{ install_command }}</code>
+                    <code id="mk-install-cmd">{{ mk.command(install_command) }}</code>
                     <button class="store-copy" type="button" id="mk-copy"
                             data-copied="{{ _('Copied') }}">{{ mk.icon("copy") }}<span>{{ _("Copy") }}</span></button>
                 </div>
@@ -177,10 +171,10 @@
                     <span class="store-meta-row__value"><code class="store-code">{{ feature.requires_python }}</code></span>
                 </div>
                 {% endif %}
-                {% if feature.source %}
+                {% if source_label %}
                 <div class="store-meta-row">
                     <span class="store-meta-row__label">{{ _("Source") }}</span>
-                    <span class="store-meta-row__value">{{ feature.source }}</span>
+                    <span class="store-meta-row__value">{{ source_label }}</span>
                 </div>
                 {% endif %}
                 {% if feature.tags %}

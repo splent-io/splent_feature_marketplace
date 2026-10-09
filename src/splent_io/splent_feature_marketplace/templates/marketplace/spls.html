@@ -1,7 +1,7 @@
 {% extends "public_base.html" %}
 {% import "marketplace/_macros.html" as mk %}
 
-{% block title %}{{ _("Product lines") }} · {{ _("Marketplace") }}{% endblock %}
+{% block title %}{{ _("Product lines") }}{% endblock %}
 
 {% block hero %}
 <section class="store-hero store-hero--slim">
@@ -22,7 +22,7 @@
                 <div class="store-spl-row__title">
                     {{ mk.icon("layers", 22) }}
                     <div>
-                        <h2 class="store-spl-row__name">{{ spl.name }}</h2>
+                        <h2 class="store-spl-row__name">{% if spl.detail_url %}<a href="{{ spl.detail_url }}">{{ spl.name }}</a>{% else %}{{ spl.name }}{% endif %}</h2>
                         {% if spl.description %}<p class="store-spl-row__desc">{{ spl.description }}</p>{% endif %}
                     </div>
                 </div>

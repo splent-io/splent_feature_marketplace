@@ -1,13 +1,13 @@
 {% extends "public_base.html" %}
 {% import "marketplace/_macros.html" as mk %}
 
-{% block title %}{{ _("Publish your feature") }} · {{ _("Marketplace") }}{% endblock %}
+{% block title %}{{ _("Publish your feature") }}{% endblock %}
 
 {% block hero %}
 <section class="store-hero store-hero--slim">
     <div class="container">
         <h1 class="store-hero__title">{{ _("Publish your feature") }}</h1>
-        <p class="store-hero__subtitle">{{ _("There is no upload button, and that is the point. Releasing on your own GitHub is publishing, and the marketplace index is rebuilt from your feature's contract.") }}</p>
+        <p class="store-hero__subtitle">{{ _("There is no upload button, and that is the point. Releasing a tag in your own repository is publishing, and the marketplace index is rebuilt from your feature's contract.") }}</p>
     </div>
 </section>
 {% endblock %}
@@ -46,9 +46,9 @@
                     <span class="store-howto__num">3</span>
                     <div>
                         <h2 class="store-howto__title">{{ mk.icon("git-branch") }}{{ _("Get listed") }}</h2>
-                        <p class="store-howto__text">{{ _("Open a pull request adding your GitHub organisation or repository to the registry file of the index. Once reviewed and merged, the indexer reads your released tags. You never push data into the marketplace.") }}</p>
+                        <p class="store-howto__text">{{ _("Open a pull request adding your organisation or repository on %(forge)s to the registry file of the index. Once reviewed and merged, the indexer reads your released tags. You never push data into the marketplace.", forge=forge) }}</p>
                         <p class="store-howto__text">
-                            <a href="https://git.splent.io/splent-io/splent_index" target="_blank" rel="noopener">registry.toml in splent-io/splent_index {{ mk.icon("external-link", 13) }}</a>
+                            <a href="{{ registry_url }}" target="_blank" rel="noopener">{{ _("registry.toml in %(repository)s", repository=registry_label) }} {{ mk.icon("external-link", 13) }}</a>
                         </p>
                     </div>
                 </li>

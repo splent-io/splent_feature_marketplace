@@ -249,13 +249,13 @@ msgstr "Publica tu feature"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:10
 msgid ""
-"There is no upload button, and that is the point. Releasing on your own "
-"GitHub is publishing, and the marketplace index is rebuilt from your "
-"feature's contract."
+"There is no upload button, and that is the point. Releasing a tag in your "
+"own repository is publishing, and the marketplace index is rebuilt from "
+"your feature's contract."
 msgstr ""
-"No hay botón de subida, y esa es la idea. Publicar una versión en tu "
-"propio GitHub ya es publicar, y el índice del marketplace se reconstruye "
-"a partir del contrato de tu feature."
+"No hay botón de subida, y esa es la idea. Publicar una etiqueta en tu "
+"propio repositorio ya es publicar, y el índice del marketplace se "
+"reconstruye a partir del contrato de tu feature."
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:24
 msgid "Build your feature"
@@ -292,14 +292,14 @@ msgstr "Entra en el índice"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:49
 msgid ""
-"Open a pull request adding your GitHub organisation or repository to the "
-"registry file of the index. Once reviewed and merged, the indexer reads "
-"your released tags. You never push data into the marketplace."
+"Open a pull request adding your organisation or repository on %(forge)s "
+"to the registry file of the index. Once reviewed and merged, the indexer "
+"reads your released tags. You never push data into the marketplace."
 msgstr ""
 "Abre una pull request para añadir tu organización o tu repositorio de "
-"GitHub al fichero de registro del índice. Una vez revisada y fusionada, "
-"el indexador lee tus etiquetas publicadas. Nunca envías datos al "
-"marketplace."
+"%(forge)s al fichero de registro del índice. Una vez revisada y "
+"fusionada, el indexador lee tus etiquetas publicadas. Nunca envías datos "
+"al marketplace."
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:59
 msgid "You are in"
@@ -400,3 +400,11 @@ msgstr "Opcionales"
 msgid "No product lines in the index yet."
 msgstr "Todavía no hay líneas de producto en el índice."
 
+#: src/splent_io/splent_feature_marketplace/routes.py
+msgid "Local workspace"
+msgstr "Espacio de trabajo local"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html
+#, python-format
+msgid "registry.toml in %(repository)s"
+msgstr "registry.toml en %(repository)s"

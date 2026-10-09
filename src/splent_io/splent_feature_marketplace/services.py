@@ -24,6 +24,9 @@ import urllib.request
 
 from flask import current_app, has_app_context
 
+# The CLI's default forge (SPLENT_FORGE_HOST), where features live unless the
+# product names another.
+DEFAULT_FORGE_HOST = "git.splent.io"
 DEFAULT_INDEX_URL = (
     "https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json"
 )

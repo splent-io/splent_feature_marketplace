@@ -62,3 +62,12 @@
 </div>
 {% endif %}
 {%- endmacro %}
+
+{# A shell command with each argument in its own box, so a narrow column
+   wraps between arguments and never inside one ('splent-io/...' breaks at
+   its hyphen as plain text). An argument with a slash is two boxes, up to
+   and after the last slash, so one too long for the line breaks after the
+   slash. The store skin styles .store-cmd. #}
+{% macro command(text) -%}
+<span class="store-cmd">{% for arg in text.split() %}<span class="store-cmd__arg">{% if "/" in arg and not arg.endswith("/") %}{% set head = arg.rsplit("/", 1)[0] ~ "/" %}<span class="store-cmd__part">{{ head }}</span><span class="store-cmd__part">{{ arg[head | length:] }}</span>{% else %}{{ arg }}{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</span>
+{%- endmacro %}
