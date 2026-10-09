@@ -408,3 +408,7 @@ msgstr "Espacio de trabajo local"
 #, python-format
 msgid "registry.toml in %(repository)s"
 msgstr "registry.toml en %(repository)s"
+
+#: __init__.py
+msgid "Publish"
+msgstr "Publicar"
