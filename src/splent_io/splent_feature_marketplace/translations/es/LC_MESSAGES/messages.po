@@ -771,3 +771,11 @@ msgstr "Todavía no hay líneas de producto en el índice."
 msgid "Publish"
 msgstr "Publicar"
 
+msgid "choose one at most"
+msgstr "elige como mucho una"
+
+msgid "choose at least one"
+msgstr "elige al menos una"
+
+msgid "choose any"
+msgstr "elige las que quieras"

@@ -96,3 +96,46 @@ def test_a_link_icon_is_glued_to_its_last_word(test_client, stub_index):
         re.S,
     ).group(1)
     assert '<span class="store-nowrap">&nbsp;<svg' in link
+
+
+def _with_groups(stub_index):
+    features = stub_index["spls"][0]["model"]["features"]
+    features.update(
+        {
+            "session_filesystem": {
+                "presence": "mandatory",
+                "group": "session",
+                "group_kind": "alternative",
+            },
+            "session_redis": {
+                "presence": "mandatory",
+                "group": "session",
+                "group_kind": "alternative",
+            },
+            "cloudflare": {
+                "presence": "optional",
+                "group": "captcha",
+                "group_kind": "alternative",
+            },
+            "recaptcha": {
+                "presence": "optional",
+                "group": "captcha",
+                "group_kind": "alternative",
+            },
+        }
+    )
+
+
+def test_a_mandatory_alternative_group_says_exactly_one(test_client, stub_index):
+    _with_groups(stub_index)
+    html = _html(test_client.get("/marketplace/spls"))
+    assert "choose exactly one" in html
+
+
+def test_an_optional_alternative_group_says_one_at_most(test_client, stub_index):
+    """The captcha group of cms_spl is optional: a product may have no captcha.
+    It used to say "choose exactly one"."""
+    _with_groups(stub_index)
+    html = _html(test_client.get("/marketplace/spls"))
+    captcha = re.search(r"captcha.*?store-fold__hint\">([^<]+)<", html, re.S)
+    assert captcha is not None and captcha.group(1).strip() == "choose one at most"

@@ -52,7 +52,7 @@
                 <summary class="store-fold__summary">
                     {{ mk.icon("git-branch") }}
                     <span class="store-fold__label store-fold__label--alt">{{ group_name }}</span>
-                    <span class="store-fold__hint">{% if group.kind == "alternative" %}{{ _("choose exactly one") }}{% else %}{{ group.kind }}{% endif %}</span>
+                    <span class="store-fold__hint">{% if group.kind == "alternative" %}{% if group.required %}{{ _("choose exactly one") }}{% else %}{{ _("choose one at most") }}{% endif %}{% elif group.kind == "or" %}{% if group.required %}{{ _("choose at least one") }}{% else %}{{ _("choose any") }}{% endif %}{% else %}{{ group.kind }}{% endif %}</span>
                     <span class="store-fold__count">{{ group.options | length }}</span>
                     {{ mk.icon("chevron-down") }}
                 </summary>

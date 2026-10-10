@@ -162,9 +162,15 @@ def spls():
             group = entry.get("group")
             if group:
                 bucket = groups.setdefault(
-                    group, {"kind": entry.get("group_kind"), "options": []}
+                    group,
+                    {"kind": entry.get("group_kind"), "options": [], "required": False},
                 )
                 bucket["options"].append(entry)
+                # A group under the mandatory branch must be filled; one under
+                # the optional branch (the captcha group of cms_spl) may stay
+                # empty, so "choose exactly one" would be wrong there.
+                if entry.get("presence") == "mandatory":
+                    bucket["required"] = True
             elif entry.get("presence") == "mandatory":
                 mandatory.append(entry)
             else:
