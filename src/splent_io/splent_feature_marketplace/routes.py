@@ -13,7 +13,12 @@ from flask import (
 from flask_babel import gettext as _
 
 from splent_io.splent_feature_marketplace import marketplace_bp
-from splent_io.splent_feature_marketplace.services import DEFAULT_FORGE_HOST
+from splent_io.splent_feature_marketplace.services import (
+    DEFAULT_FORGE_HOST,
+    install_command,
+    install_flag,
+    line_rules,
+)
 from splent_framework.services.service_locator import service_proxy
 
 marketplace_service = service_proxy("MarketplaceService")
@@ -78,6 +83,35 @@ def spl_detail_url(name: str) -> str | None:
     return url_for("spl_registry.detail", name=name)
 
 
+def spl_anchor(name: str) -> str:
+    """The id of a line's row on the product lines page."""
+    return f"spl-{name}"
+
+
+def spl_link(name: str) -> str:
+    """Where a product line's name leads: its own page when the registry is
+    installed, otherwise its row on the product lines page."""
+    return spl_detail_url(name) or (
+        url_for("marketplace.spls") + "#" + spl_anchor(name)
+    )
+
+
+SIGNUP_ENDPOINT = "signup.show_signup_form"
+LOGIN_ENDPOINT = "auth.login"
+
+
+def account_url() -> str | None:
+    """Where a developer gets the account a product line is published with.
+
+    SOFT dependency on signup and auth: the sign-up page when the product
+    installs it, the log in page otherwise, nothing without either.
+    """
+    for endpoint in (SIGNUP_ENDPOINT, LOGIN_ENDPOINT):
+        if endpoint in current_app.view_functions:
+            return url_for(endpoint)
+    return None
+
+
 @marketplace_bp.route("/marketplace", methods=["GET"])
 def index():
     """Public catalog: feature grid with free-text search and filters."""
@@ -138,8 +172,10 @@ def spls():
         spl_views.append(
             {
                 "name": spl.get("name"),
+                "anchor": spl_anchor(spl.get("name")),
                 "description": spl.get("description"),
                 "uvl": spl.get("uvl") or {},
+                "rules": line_rules(spl.get("model")),
                 "mandatory": sorted(mandatory, key=lambda e: e["short"]),
                 "optional": sorted(optional, key=lambda e: e["short"]),
                 "groups": groups,
@@ -171,6 +207,8 @@ def publish():
         forge=forge,
         registry_url=registry_url,
         registry_label=registry_label,
+        account_url=account_url(),
+        account_is_signup=SIGNUP_ENDPOINT in current_app.view_functions,
     )
 
 
@@ -210,15 +248,26 @@ def detail(short):
     else:
         on_pypi, pypi_version, pypi_has_current = False, None, False
 
+    sheet = marketplace_service.sheet(feature)
+    for line in sheet["lines"]:
+        line["url"] = spl_link(line["name"])
+
     return render_template(
         "marketplace/detail.html",
         feature=feature,
+        sheet=sheet,
         repo_url=repo_url,
         source_label=source_label(feature, repo_url),
         pypi_version=pypi_version,
         pypi_has_current=pypi_has_current,
         on_pypi=on_pypi,
-        install_command=f"splent feature:install {feature.get('id')}",
+        # A feature limited to one environment installs with its flag, so
+        # the command says where it lands (features_dev or features_prod).
+        install_command=install_command(feature),
+        install_env=install_flag(feature).lstrip("-"),
+        # A feature named here but absent from the index is drawn as an
+        # unlinked chip instead of a link to a 404.
+        known_shorts=marketplace_service.known_shorts(),
         collisions=marketplace_service.collisions_for(feature.get("short")),
     )
 

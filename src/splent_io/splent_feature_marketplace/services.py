@@ -19,6 +19,7 @@ Stdlib only (``urllib``), no third-party HTTP dependency.
 
 import json
 import os
+import re
 import time
 import urllib.request
 
@@ -38,6 +39,36 @@ FETCH_TIMEOUT_SECONDS = 10
 INDEX_SCHEMA = 1
 
 EMPTY_INDEX = {"features": [], "spls": [], "collisions": []}
+
+# Variables every SPLENT product sets for the framework itself. A feature
+# that reads one (SPLENT_APP to find the product, WORKING_DIR to find the
+# workspace) has not made it a setting of its own, so the feature sheet
+# leaves them out of what a developer is asked to configure.
+FRAMEWORK_ENV_VARS = frozenset(
+    {
+        "BABEL_DEFAULT_LOCALE",
+        "BABEL_SUPPORTED_LOCALES",
+        "DOMAIN",
+        "MAX_CONTENT_LENGTH",
+        "SECRET_KEY",
+        "SERVER_NAME",
+        "SPLENT",
+        "SPLENT_APP",
+        "SPLENT_ENV",
+        "SPLENT_LOCUSTFILES",
+        "TIMEZONE",
+        "UPLOADS_DIR",
+        "WORKING_DIR",
+    }
+)
+FRAMEWORK_ENV_PREFIXES = ("FLASK_", "MARIADB_", "SELENIUM_")
+
+# The flag of `splent feature:install` that puts a feature in the product's
+# features_dev or features_prod list, by the contract's env.
+INSTALL_ENV_FLAGS = {"dev": "--dev", "prod": "--prod"}
+
+FEATURE_PREFIX = "splent_feature_"
+FRAMEWORK_DISTRIBUTION = "splent-framework"
 
 # Module-level TTL cache (see module docstring).
 _cache = {"index": None, "fetched_at": 0.0}
@@ -323,3 +354,365 @@ class MarketplaceService:
         return sorted(
             {f.get("category") for f in self.all_features() if f.get("category")}
         )
+
+    # ── the feature sheet ─────────────────────────────────────────────────
+
+    def sheet(self, feature):
+        """What the feature page shows beyond the raw entry.
+
+        Every part is read defensively and comes back empty (or None) when
+        the entry predates it, so a sheet built from an older index simply
+        has fewer sections.
+        """
+        return {
+            "dependencies": feature_dependencies(feature),
+            "commands": feature_commands(feature),
+            "settings": feature_settings(feature),
+            "docker": feature_docker(feature),
+            "extension": extension_points(feature),
+            "refinement": refinement_of(feature),
+            "refined_by": self.refined_by(feature),
+            "compatibility": compatibility(feature),
+            "lines": self.lines_including(feature),
+        }
+
+    def known_shorts(self):
+        """Short names of every feature published in the index."""
+        return {f.get("short") for f in self.all_features() if f.get("short")}
+
+    def refined_by(self, feature):
+        """Short names of the indexed features that refine *feature*."""
+        short = feature.get("short")
+        return sorted(
+            other.get("short")
+            for other in self.all_features()
+            if other.get("short") and (refinement_of(other) or {}).get("base") == short
+        )
+
+    def lines_including(self, feature):
+        """The product lines whose model has *feature*, and its place there.
+
+        ``role`` is ``mandatory`` or ``optional`` for a feature on its own,
+        and the group kind (``alternative`` or ``or``) for one inside a
+        group. ``group_required`` says whether that group must be resolved
+        in every product of the line. ``needs`` lists what the line's cross
+        tree constraints make it require there.
+        """
+        short = feature.get("short")
+        repo = feature.get("repo")
+        lines = []
+        for spl in self.spls():
+            model = spl.get("model") if isinstance(spl.get("model"), dict) else {}
+            features = model.get("features")
+            if not isinstance(features, dict):
+                continue
+            meta = None
+            for name, entry in features.items():
+                entry = entry if isinstance(entry, dict) else {}
+                if name == short or (repo and entry.get("package") == repo):
+                    meta = entry
+                    break
+            if meta is None:
+                continue
+            group = meta.get("group")
+            kind = meta.get("group_kind")
+            if group and kind in ("alternative", "or"):
+                role = kind
+            elif meta.get("presence") == "mandatory":
+                role = "mandatory"
+            else:
+                role = "optional"
+            lines.append(
+                {
+                    "name": spl.get("name"),
+                    "description": spl.get("description"),
+                    "role": role,
+                    "group": group if role in ("alternative", "or") else None,
+                    "group_required": meta.get("presence") == "mandatory",
+                    "needs": constraint_targets(model, short),
+                }
+            )
+        return sorted(lines, key=lambda line: line.get("name") or "")
+
+
+# ── reading index entries ─────────────────────────────────────────────────
+#
+# The index is remote JSON written by several CLI versions, so every reader
+# below accepts a missing key, a null or a value of the wrong type, and
+# answers with "nothing" instead of raising.
+
+
+def _strings(value):
+    """The strings of a list, or an empty list for anything else."""
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value if isinstance(item, (str, int, float))]
+
+
+def _dict(value):
+    return value if isinstance(value, dict) else {}
+
+
+def feature_short(name):
+    """'splent_feature_auth' or 'splent-io/splent_feature_auth' as 'auth'."""
+    name = str(name or "").split("@", 1)[0].rsplit("/", 1)[-1]
+    return name.removeprefix(FEATURE_PREFIX)
+
+
+def is_framework_env_var(name):
+    """True for a variable the framework, not the feature, owns."""
+    return name in FRAMEWORK_ENV_VARS or name.startswith(FRAMEWORK_ENV_PREFIXES)
+
+
+def feature_dependencies(feature):
+    """The features this one needs, works better with, and is needed by.
+
+    ``features_manual`` are hard requirements static analysis cannot see
+    (a feature whose templates call another's hooks, say), so they join
+    ``features``.
+    """
+    requires = _dict(feature.get("requires"))
+    hard = []
+    for name in _strings(requires.get("features")) + _strings(
+        requires.get("features_manual")
+    ):
+        if name not in hard:
+            hard.append(name)
+    return {
+        "requires": hard,
+        "optional": [
+            name
+            for name in _strings(requires.get("features_optional"))
+            if name not in hard
+        ],
+        "used_by": _strings(feature.get("used_by")),
+        "signals": _strings(requires.get("signals")),
+    }
+
+
+def install_flag(feature):
+    """``--dev`` or ``--prod`` for a feature limited to one environment."""
+    return INSTALL_ENV_FLAGS.get(str(feature.get("env") or "").strip().lower(), "")
+
+
+def install_command(feature):
+    """The one command that installs *feature* into the selected product."""
+    flag = install_flag(feature)
+    return " ".join(
+        part for part in ("splent feature:install", feature.get("id"), flag) if part
+    )
+
+
+def feature_commands(feature):
+    """Each CLI command the feature adds, as the developer types it.
+
+    ``commands_help`` (newer indexes) gives the arguments and a one line
+    summary. Without it the invocation is the bare command.
+    """
+    provides = _dict(feature.get("provides"))
+    helps = _dict(provides.get("commands_help"))
+    names = _strings(provides.get("commands"))
+    names += [name for name in sorted(helps) if name not in names]
+    short = feature.get("short") or feature_short(feature.get("repo"))
+    commands = []
+    for name in names:
+        info = _dict(helps.get(name))
+        usage = str(info.get("usage") or "").strip()
+        parts = ["splent", f"feature:{short}", name, usage]
+        commands.append(
+            {
+                "name": name,
+                "invocation": " ".join(part for part in parts if part),
+                "help": str(info.get("help") or "").strip(),
+            }
+        )
+    return commands
+
+
+def feature_settings(feature):
+    """The settings a product can give the feature.
+
+    ``declared`` is True when the entry carries the feature's own
+    ``[tool.splent.config]`` (newer indexes): each setting then has its
+    default, whether the deployment must supply it, and what it does.
+    Otherwise the list is the variables the contract says the code reads,
+    without the framework's own, and claims nothing more about them.
+    """
+    settings = []
+    for item in feature.get("config") or []:
+        if not isinstance(item, dict) or not item.get("key"):
+            continue
+        settings.append(
+            {
+                "key": str(item["key"]),
+                "default": "" if item.get("default") is None else str(item["default"]),
+                "required": bool(item.get("required")),
+                "help": str(item.get("help") or "").strip(),
+            }
+        )
+    if settings:
+        return {"declared": True, "settings": settings}
+    requires = _dict(feature.get("requires"))
+    variables = [
+        name
+        for name in _strings(requires.get("env_vars"))
+        if not is_framework_env_var(name)
+    ]
+    return {
+        "declared": False,
+        "settings": [
+            {"key": name, "default": None, "required": False, "help": ""}
+            for name in variables
+        ],
+    }
+
+
+_ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)[^}]*\}")
+
+
+def parse_port(mapping):
+    """A compose port mapping as {raw, container, host, host_var}.
+
+    ``"${ES_HOST_PORT}:9200"`` publishes container port 9200 on the host
+    port the product sets in ES_HOST_PORT. A mapping without a host part
+    lets Docker pick the host port.
+    """
+    raw = str(mapping)
+    host, sep, container = raw.rpartition(":")
+    if not sep:
+        host, container = "", raw
+    reference = _ENV_REFERENCE.search(host)
+    return {
+        "raw": raw,
+        "container": container,
+        "host": host.rpartition(":")[2] if not reference else "",
+        "host_var": reference.group(1) if reference else "",
+    }
+
+
+def feature_docker(feature):
+    """The containers the feature brings, or None when it brings none."""
+    docker = _dict(feature.get("docker"))
+    services = _strings(docker.get("services"))
+    ports = [parse_port(port) for port in _strings(docker.get("ports"))]
+    if not services and not ports:
+        return None
+    depends_on = docker.get("depends_on")
+    if isinstance(depends_on, dict):
+        depends_on = depends_on.get("services")
+    return {
+        "services": services,
+        "ports": ports,
+        "volumes": _strings(docker.get("volumes")),
+        "build": bool(docker.get("build")),
+        "healthcheck": bool(docker.get("healthcheck")),
+        "depends_on": _strings(depends_on),
+        "compose_files": _strings(_dict(feature.get("provides")).get("docker")),
+    }
+
+
+def extension_points(feature):
+    """What other features can plug into or refine, or None if nothing.
+
+    The contract's extensible hooks are the slots its templates offer plus
+    the slots it fills itself, so the slots it fills are taken out: a
+    feature that only adds a sidebar link offers no hook of its own.
+    """
+    extensible = _dict(feature.get("extensible"))
+    filled = set(_strings(_dict(feature.get("provides")).get("hooks")))
+    points = {
+        "hooks": [h for h in _strings(extensible.get("hooks")) if h not in filled],
+        "templates": _strings(extensible.get("templates")),
+        "services": _strings(extensible.get("services")),
+        "models": _strings(extensible.get("models")),
+        "routes": extensible.get("routes") is True,
+    }
+    return points if any(points.values()) else None
+
+
+def _targets(items, *keys):
+    """Dicts of a refinement list, keeping only *keys*, as strings."""
+    out = []
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, dict) and item.get(keys[0]):
+            out.append({key: str(item.get(key) or "") for key in keys})
+    return out
+
+
+def refinement_of(feature):
+    """What a refining feature refines, extends and overrides, or None."""
+    refinement = _dict(feature.get("refinement"))
+    refines = refinement.get("refines")
+    if not refines or not isinstance(refines, str):
+        return None
+    overrides = _dict(refinement.get("overrides"))
+    extends = _dict(refinement.get("extends"))
+    return {
+        "refines": refines,
+        "base": feature_short(refines),
+        "models": _targets(extends.get("models"), "target", "mixin"),
+        "routes": _targets(extends.get("routes"), "blueprint", "module"),
+        "templates": _targets(overrides.get("templates"), "target", "replacement"),
+        "services": _targets(overrides.get("services"), "target", "replacement"),
+        "hooks": _targets(overrides.get("hooks"), "target", "replacement"),
+    }
+
+
+_REQUIREMENT = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*(.*)$")
+
+
+def split_requirement(requirement):
+    """'markdown-it-py[linkify]>=3.0' as ('markdown-it-py', '>=3.0')."""
+    match = _REQUIREMENT.match(str(requirement))
+    if not match:
+        return str(requirement).strip(), ""
+    spec = match.group(3).split(";", 1)[0].strip()
+    return match.group(1), spec
+
+
+def _distribution(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def compatibility(feature):
+    """Python, the SPLENT framework range and the other pip packages.
+
+    ``framework`` is the range of splent_framework the feature pins in its
+    dependencies, or None when it pins none. ``packages`` are the rest.
+    None when the entry says nothing about either.
+    """
+    framework = None
+    packages = []
+    for requirement in _strings(feature.get("dependencies")):
+        name, spec = split_requirement(requirement)
+        if _distribution(name) == FRAMEWORK_DISTRIBUTION:
+            framework = spec or "*"
+        else:
+            packages.append({"name": name, "spec": spec, "raw": requirement.strip()})
+    python = str(feature.get("requires_python") or "").strip()
+    if not python and framework is None and not packages:
+        return None
+    return {"python": python, "framework": framework, "packages": packages}
+
+
+def constraint_targets(model, short):
+    """The features a line's constraints make *short* require there."""
+    targets = []
+    for constraint in model.get("constraints") or []:
+        if (
+            isinstance(constraint, list)
+            and len(constraint) == 2
+            and constraint[0] == short
+            and constraint[1] not in targets
+        ):
+            targets.append(str(constraint[1]))
+    return targets
+
+
+def line_rules(model):
+    """A line's cross tree constraints as [{"feature", "needs"}]."""
+    rules = []
+    for constraint in _dict(model).get("constraints") or []:
+        if isinstance(constraint, list) and len(constraint) == 2:
+            rules.append({"feature": str(constraint[0]), "needs": str(constraint[1])})
+    return rules

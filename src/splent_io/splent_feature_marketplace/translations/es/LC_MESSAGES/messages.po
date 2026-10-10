@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-07-30 12:00+0000\n"
+"POT-Creation-Date: 2026-10-10 20:00+0200\n"
 "PO-Revision-Date: 2026-07-30 12:00+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -18,137 +18,439 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html:49
+#: src/splent_io/splent_feature_marketplace/routes.py:55
+msgid "Local workspace"
+msgstr "Espacio de trabajo local"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html:65
 msgid "Not published in this index yet"
 msgstr "Todavía no está publicada en este índice"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html:49
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html:65
 msgid "external"
 msgstr "externa"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:4
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:10
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:4
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:4
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/spls.html:4
-msgid "Marketplace"
-msgstr "Marketplace"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:9
-msgid "Breadcrumb"
-msgstr "Ruta de navegación"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:27
-msgid "refinement"
-msgstr "refinamiento"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:37
-msgid "About"
-msgstr "Descripción"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:38
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:72
-msgid "No description yet."
-msgstr "Todavía no hay descripción."
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:42
-msgid "Provides"
-msgstr "Qué aporta"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:47
-msgid "Models"
-msgstr "Modelos"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:48
-msgid "Services"
-msgstr "Servicios"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:49
-msgid "Routes"
-msgstr "Rutas"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:50
-msgid "Hooks"
-msgstr "Hooks"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:51
-msgid "Signals"
-msgstr "Señales"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:52
-msgid "Commands"
-msgstr "Comandos"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:53
-msgid "Translations"
-msgstr "Traducciones"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:56
-msgid "This feature declares no public contract surface."
-msgstr "Esta feature no declara nada en su contrato público."
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:61
-msgid "Dependencies"
-msgstr "Dependencias"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:64
-msgid "Requires"
-msgstr "Necesita"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:72
-msgid "Works better with"
-msgstr "Funciona mejor con"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:80
-msgid "Used by"
-msgstr "La usan"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:88
-msgid "Env vars"
-msgstr "Variables de entorno"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:96
-msgid "No hard dependencies."
-msgstr "Sin dependencias obligatorias."
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:103
-msgid "Collisions"
-msgstr "Colisiones"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:107
-msgid "also provided by"
-msgstr "también lo aportan"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:120
-msgid "Install"
-msgstr "Instalar"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:125
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html:75
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:318
 msgid "Copied"
 msgstr "Copiado"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:125
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html:75
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:318
 msgid "Copy"
 msgstr "Copiar"
 
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:26
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:163
+msgid "Development only"
+msgstr "Solo en desarrollo"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:27
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:164
+msgid "Production only"
+msgstr "Solo en producción"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:28
+#, python-format
+msgid "Refines %(feature)s"
+msgstr "Refina %(feature)s"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:38
+msgid "About"
+msgstr "Descripción"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:39
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:141
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:78
+msgid "No description yet."
+msgstr "Todavía no hay descripción."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:45
+msgid "Refinement"
+msgstr "Refinamiento"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:47
+msgid "Refines"
+msgstr "Refina"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:50
+msgid "Extends models"
+msgstr "Extiende modelos"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:52
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:69
+msgid "with"
+msgstr "con"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:58
+msgid "Adds routes"
+msgstr "Añade rutas"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:60
+msgid "to"
+msgstr "a"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:64
+msgid "Overrides templates"
+msgstr "Sustituye plantillas"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:64
+msgid "Overrides services"
+msgstr "Sustituye servicios"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:64
+msgid "Overrides hooks"
+msgstr "Sustituye hooks"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:75
+#, python-format
+msgid ""
+"It changes %(feature)s in place, without a fork, so the product installs "
+"both."
+msgstr "Cambia %(feature)s sin bifurcarla, así que el producto instala las dos."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:83
+msgid "Provides"
+msgstr "Qué aporta"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:86
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:276
+msgid "Models"
+msgstr "Modelos"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:87
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:275
+msgid "Services"
+msgstr "Servicios"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:88
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:279
+msgid "Routes"
+msgstr "Rutas"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:89
+msgid "Hooks filled"
+msgstr "Hooks que rellena"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:90
+msgid "Signals"
+msgstr "Señales"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:91
+msgid "Translations"
+msgstr "Traducciones"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:94
+msgid "This feature declares no public contract surface."
+msgstr "Esta feature no declara nada en su contrato público."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:101
+msgid "Commands"
+msgstr "Comandos"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:108
+#, python-format
+msgid "Copy the %(command)s command"
+msgstr "Copiar el comando %(command)s"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:114
+msgid ""
+"Run them in your workspace once the feature is installed in the selected "
+"product."
+msgstr ""
+"Ejecútalos en tu workspace cuando la feature esté instalada en el "
+"producto seleccionado."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:122
+msgid "Configuration"
+msgstr "Configuración"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:126
+msgid "Setting"
+msgstr "Ajuste"
+
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:127
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:135
+msgid "Default"
+msgstr "Por defecto"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:128
+msgid "What it does"
+msgstr "Para qué sirve"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:136
+msgid "Required"
+msgstr "Obligatorio"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:138
+msgid "empty"
+msgstr "vacío"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:142
+msgid "Has no default, so the product must set a value."
+msgstr "No tiene valor por defecto, así que el producto debe darle uno."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:148
+msgid ""
+"These are the defaults. A product changes them in its own pyproject.toml,"
+" under [tool.splent.config], or in .env.deploy in production."
+msgstr ""
+"Estos son los valores por defecto. Un producto los cambia en su propio "
+"pyproject.toml, en [tool.splent.config], o en .env.deploy en producción."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:150
+msgid "Settings it reads"
+msgstr "Ajustes que lee"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:152
+msgid "Variables"
+msgstr "Variables"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:154
+msgid ""
+"The code reads these variables. This version publishes no defaults or "
+"descriptions for them, so check the feature's documentation before "
+"relying on one."
+msgstr ""
+"El código lee estas variables. Esta versión no publica sus valores por "
+"defecto ni su descripción, así que consulta la documentación de la "
+"feature antes de depender de una."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:162
+msgid "Services and ports"
+msgstr "Servicios y puertos"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:167
+msgid "Containers"
+msgstr "Contenedores"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:170
+msgid "Ports"
+msgstr "Puertos"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:175
+msgid "on the host port set in"
+msgstr "en el puerto del host que fija"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:176
+msgid "on host port"
+msgstr "en el puerto del host"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:182
+msgid "Volumes"
+msgstr "Volúmenes"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:184
+msgid "Image"
+msgstr "Imagen"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:186
+msgid "Built from the feature's own Dockerfile"
+msgstr "Se construye con el Dockerfile de la feature"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:186
+msgid "A published image, pulled as it is"
+msgstr "Una imagen publicada, que se descarga tal cual"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:190
+msgid "Health check"
+msgstr "Comprobación de salud"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:192
+msgid "Declared"
+msgstr "Declarada"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:192
+msgid "None declared"
+msgstr "No declara ninguna"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:195
+msgid "Starts after"
+msgstr "Arranca después de"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:196
+msgid "Compose files"
+msgstr "Ficheros de Compose"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:199
+msgid ""
+"These containers start with the product in development only. A production"
+" build leaves the feature and its containers out."
+msgstr ""
+"Estos contenedores arrancan con el producto solo en desarrollo. Una build"
+" de producción deja fuera la feature y sus contenedores."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:201
+msgid "These containers run in production builds only."
+msgstr "Estos contenedores solo se ejecutan en las builds de producción."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:203
+msgid ""
+"They start with the product. Host ports come from variables, so two "
+"products on one machine never collide."
+msgstr ""
+"Arrancan con el producto. Los puertos del host salen de variables, así "
+"que dos productos en la misma máquina nunca chocan."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:209
+msgid "Dependencies"
+msgstr "Dependencias"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:212
+msgid "Requires"
+msgstr "Necesita"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:213
+msgid "Works better with"
+msgstr "Funciona mejor con"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:214
+msgid "Used by"
+msgstr "La usan"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:215
+msgid "Listens to"
+msgstr "Escucha"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:218
+msgid "No hard dependencies."
+msgstr "Sin dependencias obligatorias."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:225
+msgid "Collisions"
+msgstr "Colisiones"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:229
+msgid "also provided by"
+msgstr "también lo aportan"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:240
+msgid "In product lines"
+msgstr "En líneas de producto"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:246
+msgid "In every product"
+msgstr "En todos los productos"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:247
+msgid "Optional in this line"
+msgstr "Opcional en esta línea"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:248
+msgid "In a group"
+msgstr "En un grupo"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:252
+#, python-format
+msgid "Exactly one of the %(group)s group"
+msgstr "Exactamente una del grupo %(group)s"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:253
+#, python-format
+msgid "Exactly one of the %(group)s group, when a product takes that group"
+msgstr "Exactamente una del grupo %(group)s, si el producto incluye ese grupo"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:254
+#, python-format
+msgid "One or more of the %(group)s group"
+msgstr "Una o más del grupo %(group)s"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:255
+#, python-format
+msgid "One or more of the %(group)s group, when a product takes that group"
+msgstr "Una o más del grupo %(group)s, si el producto incluye ese grupo"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:259
+msgid "Needs"
+msgstr "Necesita"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:270
+msgid "Extension points"
+msgstr "Puntos de extensión"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:273
+msgid "Hook slots"
+msgstr "Huecos de hooks"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:274
+msgid "Templates"
+msgstr "Plantillas"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:280
+msgid "A refinement can add routes to its blueprint"
+msgstr "Un refinamiento puede añadir rutas a su blueprint"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:284
+msgid "Refined by"
+msgstr "La refinan"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:286
+msgid ""
+"Other features fill its hook slots. A refinement can override its "
+"templates and services or extend its models without forking it."
+msgstr ""
+"Otras features rellenan sus huecos de hooks. Un refinamiento puede "
+"sustituir sus plantillas y servicios o extender sus modelos sin "
+"bifurcarla."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:293
+msgid "Compatibility"
+msgstr "Compatibilidad"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:297
+msgid "SPLENT framework"
+msgstr "Framework de SPLENT"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:299
+msgid "Any version"
+msgstr "Cualquier versión"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:301
+msgid "No range declared"
+msgstr "No declara rango"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:304
+msgid "Python packages"
+msgstr "Paquetes de Python"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:313
+msgid "Install"
+msgstr "Instalar"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:321
+msgid ""
+"Development only. The flag adds it to the product's development features,"
+" so a production build leaves it out."
+msgstr ""
+"Solo en desarrollo. La opción la añade a las features de desarrollo del "
+"producto, así que una build de producción la deja fuera."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:323
+msgid ""
+"Production only. The flag adds it to the product's production features, "
+"so development runs without it."
+msgstr ""
+"Solo en producción. La opción la añade a las features de producción del "
+"producto, así que en desarrollo se ejecuta sin ella."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:325
 msgid "Run inside your SPLENT workspace with a product selected."
 msgstr "Ejecútalo en tu workspace de SPLENT con un producto seleccionado."
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:132
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:330
 msgid "Git tag"
 msgstr "Etiqueta de Git"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:143
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:341
 #, python-format
 msgid "behind, latest is v%(v)s"
 msgstr "por detrás, la última es la v%(v)s"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:145
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:343
 msgid "Not published"
 msgstr "Sin publicar"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:152
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:350
 msgid ""
 "Install it from source. A production build resolves features from PyPI, "
 "so this version is not available there yet."
@@ -156,37 +458,37 @@ msgstr ""
 "Instálala desde el código fuente. Una construcción de producción resuelve"
 " las features desde PyPI, y esta versión todavía no está allí."
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:157
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:355
 msgid "Repository"
 msgstr "Repositorio"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:164
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:31
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:362
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:37
 msgid "Archetype"
 msgstr "Arquetipo"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:170
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:41
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:368
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:47
 msgid "Category"
 msgstr "Categoría"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:176
-msgid "Python"
-msgstr "Python"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:182
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:376
 msgid "Source"
 msgstr "Código fuente"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:188
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:382
 msgid "Tags"
 msgstr "Etiquetas"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:9
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:4
+msgid "Marketplace"
+msgstr "Marketplace"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:13
 msgid "The SPLENT feature marketplace"
 msgstr "El marketplace de features de SPLENT"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:10
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:14
 msgid ""
 "Reusable, contract-verified features you can install into any SPLENT "
 "product with one command."
@@ -194,51 +496,54 @@ msgstr ""
 "Features reutilizables y con el contrato verificado que puedes instalar "
 "en cualquier producto SPLENT con un solo comando."
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:15
-msgid "Search features by name, description or tag"
-msgstr "Busca features por nombre, descripción o etiqueta"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:16
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:19
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:20
 msgid "Search features"
 msgstr "Buscar features"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:17
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:21
 msgid "Search"
 msgstr "Buscar"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:20
-msgid "features"
-msgstr "features"
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:25
+msgid "feature"
+msgid_plural "features"
+msgstr[0] "feature"
+msgstr[1] "features"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:22
-msgid "product lines"
-msgstr "líneas de producto"
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:27
+msgid "product line"
+msgid_plural "product lines"
+msgstr[0] "línea de producto"
+msgstr[1] "líneas de producto"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:33
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:43
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:39
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:49
 msgid "All"
 msgstr "Todas"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:52
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:58
 #, python-format
-msgid "%(count)d features"
-msgstr "%(count)d features"
+msgid "%(num)d feature"
+msgid_plural "%(num)d features"
+msgstr[0] "%(num)d feature"
+msgstr[1] "%(num)d features"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:53
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:97
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:59
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:103
 msgid "Clear filters"
 msgstr "Quitar filtros"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:81
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:87
 msgid "source only"
 msgstr "solo código fuente"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:84
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:90
 #, python-format
 msgid "used by %(count)d"
 msgstr "la usan %(count)d"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:96
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:102
 msgid "No features match your search."
 msgstr "No hay features que coincidan con tu búsqueda."
 
@@ -249,8 +554,8 @@ msgstr "Publica tu feature"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:10
 msgid ""
-"There is no upload button, and that is the point. Releasing a tag in your "
-"own repository is publishing, and the marketplace index is rebuilt from "
+"There is no upload button, and that is the point. Releasing a tag in your"
+" own repository is publishing, and the marketplace index is rebuilt from "
 "your feature's contract."
 msgstr ""
 "No hay botón de subida, y esa es la idea. Publicar una etiqueta en tu "
@@ -291,6 +596,7 @@ msgid "Get listed"
 msgstr "Entra en el índice"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:49
+#, python-format
 msgid ""
 "Open a pull request adding your organisation or repository on %(forge)s "
 "to the registry file of the index. Once reviewed and merged, the indexer "
@@ -300,6 +606,11 @@ msgstr ""
 "%(forge)s al fichero de registro del índice. Una vez revisada y "
 "fusionada, el indexador lee tus etiquetas publicadas. Nunca envías datos "
 "al marketplace."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:51
+#, python-format
+msgid "registry.toml in %(repository)s"
+msgstr "registry.toml en %(repository)s"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:59
 msgid "You are in"
@@ -321,38 +632,74 @@ msgid "Browse the catalog"
 msgstr "Ver el catálogo"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:72
-msgid "Accounts"
-msgstr "Cuentas"
+msgid "Publish a product line"
+msgstr "Publica una línea de producto"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:73
-msgid "None needed"
-msgstr "No hace falta ninguna"
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:74
+msgid ""
+"A product line is a UVL model over published features. It goes through "
+"this marketplace, which deposits the model on UVLHub and records its DOI,"
+" so you need an account here. Sign in once from the CLI, then publish the"
+" line from your workspace."
+msgstr ""
+"Una línea de producto es un modelo UVL sobre features publicadas. Se "
+"publica a través de este marketplace, que deposita el modelo en UVLHub y "
+"registra su DOI, así que necesitas una cuenta aquí. Inicia sesión una vez"
+" desde la CLI y publica la línea desde tu workspace."
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:76
-msgid "Upload API"
-msgstr "API de subida"
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:89
+msgid ""
+"Publishing the line again records a new version under the same DOI. You "
+"never hold a UVLHub key."
+msgstr ""
+"Volver a publicar la línea registra una nueva versión con el mismo DOI. "
+"Nunca necesitas una clave de UVLHub."
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:77
-msgid "Does not exist"
-msgstr "No existe"
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:91
+msgid "Create an account"
+msgstr "Crea una cuenta"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:80
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:91
+msgid "Log in"
+msgstr "Inicia sesión"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:92
+msgid "See the product lines"
+msgstr "Ver las líneas de producto"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:101
+msgid "A feature"
+msgstr "Una feature"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:102
+msgid "No account, no upload"
+msgstr "Sin cuenta ni subida"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:105
+msgid "A product line"
+msgstr "Una línea de producto"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:107
+msgid "An account here"
+msgstr "Una cuenta aquí"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:111
 msgid "Source of truth"
 msgstr "Fuente de verdad"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:84
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:115
 msgid "The index"
 msgstr "El índice"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:85
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:116
 msgid "A regenerable cache"
 msgstr "Una caché que se puede regenerar"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:90
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:121
 msgid "Why no upload?"
 msgstr "¿Por qué no hay subida?"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:91
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:122
 msgid ""
 "Anything uploaded can drift from the code it describes. Here the index is"
 " derived from released tags, so it can always be thrown away and rebuilt."
@@ -362,7 +709,15 @@ msgstr ""
 "Aquí el índice se deriva de las etiquetas publicadas, así que siempre se "
 "puede tirar y reconstruir. Nunca es una segunda fuente de verdad."
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:93
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:123
+msgid ""
+"A product line is the exception. Its model is deposited on UVLHub, and "
+"the marketplace holds the key for that."
+msgstr ""
+"Las líneas de producto son la excepción. Su modelo se deposita en UVLHub,"
+" y la clave para hacerlo la tiene el marketplace."
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:125
 msgid "Read the full publishing guide"
 msgstr "Leer la guía completa de publicación"
 
@@ -397,18 +752,22 @@ msgid "Optional"
 msgstr "Opcionales"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/spls.html:84
+msgid "Rules"
+msgstr "Reglas"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/spls.html:85
+msgid "what each feature needs in this line"
+msgstr "qué necesita cada feature en esta línea"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/spls.html:91
+msgid "needs"
+msgstr "necesita"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/spls.html:102
 msgid "No product lines in the index yet."
 msgstr "Todavía no hay líneas de producto en el índice."
-
-#: src/splent_io/splent_feature_marketplace/routes.py
-msgid "Local workspace"
-msgstr "Espacio de trabajo local"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html
-#, python-format
-msgid "registry.toml in %(repository)s"
-msgstr "registry.toml en %(repository)s"
 
 #: __init__.py
 msgid "Publish"
 msgstr "Publicar"
+

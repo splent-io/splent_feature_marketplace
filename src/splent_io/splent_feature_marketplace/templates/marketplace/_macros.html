@@ -26,10 +26,26 @@
     "grid": '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>',
     "info": '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>',
     "zap": '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
+    "chevron-down": '<polyline points="6 9 12 15 18 9"></polyline>',
+    "folder": '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>',
+    "server": '<rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line>',
+    "settings": '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
+    "link": '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>',
+    "git-merge": '<circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M6 21V9a9 9 0 0 0 9 9"></path>',
+    "check-square": '<polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>',
+    "tool": '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>',
 } %}
 
 {% macro icon(name, size=16) -%}
 <svg class="store-icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICON_PATHS.get(name, "") | safe }}</svg>
+{%- endmacro %}
+
+{# An icon that closes a link ("Read the guide" and its arrow). A no-break
+   space glued to the icon inside a span that never wraps keeps the icon on
+   the line of the last word: a plain space, or even a bare no-break space,
+   still let the browser push the icon alone onto the next line. #}
+{% macro trailing_icon(name, size=13) -%}
+<span class="store-nowrap">&nbsp;{{ icon(name, size) }}</span>
 {%- endmacro %}
 
 {% macro monogram(short, large=false) -%}
@@ -50,6 +66,25 @@
 {%- else -%}
 <a class="store-chip-link" href="{{ url_for('marketplace.detail', short=short) }}">{{ short }}</a>
 {%- endif -%}
+{%- endmacro %}
+
+{# The Copy button of a command block: it copies the text of the element
+   whose id it names (see the copy script of the feature sheet). #}
+{% macro copy_button(target, label=none) -%}
+<button class="store-copy" type="button" data-copy-target="{{ target }}"
+        data-copied="{{ _('Copied') }}"{% if label %} aria-label="{{ label }}"{% endif %}>{{ icon("copy") }}<span>{{ _("Copy") }}</span></button>
+{%- endmacro %}
+
+{# A row of feature chips under a label, inside a .store-contract box. #}
+{% macro chip_row(label, shorts, known=none) -%}
+{% if shorts %}
+<div class="store-contract-row">
+    <div class="store-contract-row__label">{{ label }}</div>
+    <div class="store-contract-row__values">
+        {% for short in shorts %}{{ feature_chip(short, external=(known is not none and short not in known)) }}{% endfor %}
+    </div>
+</div>
+{% endif %}
 {%- endmacro %}
 
 {% macro contract_row(label, items) -%}

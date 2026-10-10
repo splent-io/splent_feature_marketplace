@@ -3,24 +3,30 @@
 
 {% block title %}{{ _("Marketplace") }}{% endblock %}
 
+{# A search or a filter is a reader already at work: the hero shrinks to
+   the search box, so the results start near the top of a phone. #}
+{% set filtering = query or archetype or category %}
+
 {% block hero %}
-<section class="store-hero">
+<section class="store-hero{% if filtering %} store-hero--slim store-hero--searching{% endif %}">
     <div class="container">
         <h1 class="store-hero__title">{{ _("The SPLENT feature marketplace") }}</h1>
-        <p class="store-hero__subtitle">{{ _("Reusable, contract-verified features you can install into any SPLENT product with one command.") }}</p>
+        {% if not filtering %}<p class="store-hero__subtitle">{{ _("Reusable, contract-verified features you can install into any SPLENT product with one command.") }}</p>{% endif %}
         <form class="store-search" method="get" action="{{ url_for('marketplace.index') }}" role="search">
             {% if archetype %}<input type="hidden" name="archetype" value="{{ archetype }}">{% endif %}
             {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
             <input class="store-search__input" type="search" name="q" value="{{ query }}"
-                   placeholder="{{ _('Search features by name, description or tag') }}"
+                   placeholder="{{ _('Search features') }}"
                    aria-label="{{ _('Search features') }}" autocomplete="off">
-            <button class="store-search__btn" type="submit">{{ mk.icon("search", 18) }}{{ _("Search") }}</button>
+            <button class="store-search__btn" type="submit" aria-label="{{ _('Search') }}">{{ mk.icon("search", 18) }}<span class="store-search__label">{{ _("Search") }}</span></button>
         </form>
+        {% if not filtering %}
         <p class="store-hero__stats">
-            <span><strong>{{ total_features }}</strong> {{ _("features") }}</span>
+            <span><strong>{{ total_features }}</strong> {{ ngettext("feature", "features", total_features) }}</span>
             <span class="store-dot" aria-hidden="true">·</span>
-            <a href="{{ url_for('marketplace.spls') }}" style="color:inherit"><strong>{{ total_spls }}</strong> {{ _("product lines") }}</a>
+            <a class="store-hero__statlink" href="{{ url_for('marketplace.spls') }}"><strong>{{ total_spls }}</strong> {{ ngettext("product line", "product lines", total_spls) }}</a>
         </p>
+        {% endif %}
     </div>
 </section>
 {% endblock %}
@@ -49,7 +55,7 @@
     {% endif %}
 
     <p class="store-resultline">
-        {{ _("%(count)d features", count=features|length) }}{% if query %} · “{{ query }}”{% endif %}
+        {{ ngettext("%(num)d feature", "%(num)d features", features|length) }}{% if query %} · “{{ query }}”{% endif %}
         {% if query or archetype or category %} · <a href="{{ url_for('marketplace.index') }}">{{ _("Clear filters") }}</a>{% endif %}
     </p>
 </div>
@@ -71,10 +77,10 @@
             </div>
             <p class="store-card__desc">{{ f.description or _("No description yet.") }}</p>
             <div class="store-card__meta">
-                {# Two independent axes. Every indexed feature has a git tag;
-                   PyPI is separate, and a "published": false dict is still
-                   truthy, which used to mark everything as on PyPI. #}
-                <span class="store-meta-item">{{ mk.icon("tag", 14) }}{{ f.version or f.project_version }}</span>
+                {# Two independent axes. Every indexed feature has a git tag,
+                   which the version pill above already shows; PyPI is
+                   separate, and a "published": false dict is still truthy,
+                   which used to mark everything as on PyPI. #}
                 {% if f.pypi and f.pypi.published %}
                 <span class="store-meta-item store-meta-item--ok">{{ mk.icon("check-circle", 14) }}PyPI</span>
                 {% else %}
@@ -84,7 +90,7 @@
                 <span class="store-meta-item">{{ mk.icon("users", 14) }}{{ _("used by %(count)d", count=f.used_by|length) }}</span>
                 {% endif %}
                 {% if f.category %}
-                <span class="store-meta-item">{{ mk.icon("tag", 14) }}{{ f.category }}</span>
+                <span class="store-meta-item">{{ mk.icon("folder", 14) }}{{ f.category }}</span>
                 {% endif %}
             </div>
         </a>

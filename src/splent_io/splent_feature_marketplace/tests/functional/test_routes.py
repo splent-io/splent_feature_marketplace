@@ -74,11 +74,22 @@ def test_detail_shows_dependencies_and_used_by(test_client, stub_index):
     response = test_client.get("/marketplace/mail")
     assert response.status_code == 200
     html = _html(response)
-    # Hard dependency, soft dependency ("works better with") and used_by chips.
-    assert 'href="/marketplace/auth"' in html
-    assert 'href="/marketplace/settings"' in html
-    assert 'href="/marketplace/contact"' in html
+    # Hard dependency, soft dependency ("works better with") and used_by
+    # chips. None of the three is published in the sample index, so each is
+    # an unlinked chip marked external instead of a link to a 404.
+    for short in ("auth", "settings", "contact"):
+        assert f'href="/marketplace/{short}"' not in html
+        assert f'{short}<span class="store-chip-link__ext">' in html
     assert "MAIL_HOST" in html
+
+
+def test_a_dependency_published_in_the_index_links_to_its_sheet(
+    test_client, stub_index
+):
+    mail = next(f for f in stub_index["features"] if f["short"] == "mail")
+    mail["requires"]["features"] = ["events"]
+    html = _html(test_client.get("/marketplace/mail"))
+    assert 'href="/marketplace/events"' in html
 
 
 def test_detail_unknown_short_returns_404(test_client, stub_index):
@@ -195,7 +206,9 @@ def _detail(test_client, short):
 def test_a_feature_on_pypi_shows_its_published_version(test_client, stub_index):
     html = _detail(test_client, "events")
     assert "v1.2.0" in html
-    assert "Not published" not in html
+    # The PyPI row, not the "Not published in this index yet" title of an
+    # external chip elsewhere on the sheet.
+    assert '<span class="store-muted">Not published</span>' not in html
 
 
 def test_a_feature_without_pypi_says_so(test_client, stub_index):
