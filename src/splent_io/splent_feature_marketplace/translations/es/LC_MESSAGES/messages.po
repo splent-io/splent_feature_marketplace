@@ -779,3 +779,6 @@ msgstr "elige al menos una"
 
 msgid "choose any"
 msgstr "elige las que quieras"
+
+msgid "%(name)s stands for the name of the product that takes the feature."
+msgstr "%(name)s es el nombre del producto que incorpora la feature."

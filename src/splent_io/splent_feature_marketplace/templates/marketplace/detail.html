@@ -145,7 +145,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
-                <p class="store-section__note">{{ _("These are the defaults. A product changes them in its own pyproject.toml, under [tool.splent.config], or in .env.deploy in production.") }}</p>
+                <p class="store-section__note">{{ _("These are the defaults. A product changes them in its own pyproject.toml, under [tool.splent.config], or in .env.deploy in production.") }}{% if settings.per_product %} {{ _("%(name)s stands for the name of the product that takes the feature.", name="<product>") }}{% endif %}</p>
                 {% else %}
                 <h2 class="store-section__title">{{ mk.icon("settings") }}{{ _("Settings it reads") }}</h2>
                 <div class="store-contract">

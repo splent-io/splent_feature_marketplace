@@ -77,11 +77,32 @@ def test_declared_settings_keep_default_requirement_and_help():
     }
     assert feature_settings(feature) == {
         "declared": True,
+        "per_product": False,
         "settings": [
-            {"key": "A", "default": "1", "required": False, "help": "The a."},
-            {"key": "B", "default": "", "required": True, "help": ""},
+            {
+                "key": "A",
+                "default": "1",
+                "per_product": False,
+                "required": False,
+                "help": "The a.",
+            },
+            {
+                "key": "B",
+                "default": "",
+                "per_product": False,
+                "required": True,
+                "help": "",
+            },
         ],
     }
+
+
+def test_a_product_placeholder_reads_as_product():
+    """__PRODUCT__ is an internal marker; the sheet says <product>."""
+    feature = {"config": [{"key": "WEB", "default": "__PRODUCT___web"}]}
+    sheet = feature_settings(feature)
+    assert sheet["settings"][0]["default"] == "<product>_web"
+    assert sheet["per_product"] is True
 
 
 def test_without_config_the_variables_it_reads_stand_in_without_the_frameworks():

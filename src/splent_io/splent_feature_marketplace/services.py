@@ -542,16 +542,25 @@ def feature_settings(feature):
     for item in feature.get("config") or []:
         if not isinstance(item, dict) or not item.get("key"):
             continue
+        default = "" if item.get("default") is None else str(item["default"])
         settings.append(
             {
                 "key": str(item["key"]),
-                "default": "" if item.get("default") is None else str(item["default"]),
+                # __PRODUCT__ is resolved to the product's name when a product
+                # takes the feature. Shown as <product>, it reads as what it
+                # is instead of an internal marker.
+                "default": default.replace("__PRODUCT__", "<product>"),
+                "per_product": "__PRODUCT__" in default,
                 "required": bool(item.get("required")),
                 "help": str(item.get("help") or "").strip(),
             }
         )
     if settings:
-        return {"declared": True, "settings": settings}
+        return {
+            "declared": True,
+            "settings": settings,
+            "per_product": any(item["per_product"] for item in settings),
+        }
     requires = _dict(feature.get("requires"))
     variables = [
         name
