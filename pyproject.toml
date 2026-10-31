@@ -11,6 +11,7 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
+    "splent_framework>=1.30.0",
 ]
 
 [tool.setuptools]
@@ -61,3 +62,8 @@ SPLENT_INDEX_TTL_SECONDS = 60
 # The forge the features live on, as the CLI's SPLENT_FORGE_HOST. It names a
 # feature's Source and the registry the publishing page links to.
 SPLENT_FORGE_HOST = "git.splent.io"
+
+[tool.splent.config_schema]
+SPLENT_INDEX_URL = { type = "url", pattern = "https?://.+", bind = "deploy", help = "The published index this marketplace browses. A fork or a private line points it at its own." }
+SPLENT_INDEX_TTL_SECONDS = { type = "int", min = 0, bind = "deploy", help = "Seconds a fetched index is served from memory before it is fetched again." }
+SPLENT_FORGE_HOST = { type = "str", pattern = "[A-Za-z0-9.:-]+", bind = "deploy", help = "The forge the features live on, as the CLI's SPLENT_FORGE_HOST. It names a feature's Source and the registry the publishing page links to." }
