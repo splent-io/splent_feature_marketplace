@@ -315,7 +315,7 @@
                     <span class="store-terminal__prompt">$</span>
                     <code id="mk-install-cmd">{{ mk.command(install_command) }}</code>
                     <button class="store-copy" type="button" id="mk-copy" data-copy-target="mk-install-cmd"
-                            data-copied="{{ _('Copied') }}">{{ mk.icon("copy") }}<span>{{ _("Copy") }}</span></button>
+                            data-copied-label="{{ _('Copied') }}">{{ mk.icon("copy") }}<span data-copy-label>{{ _("Copy") }}</span></button>
                 </div>
                 {% if install_env == "dev" %}
                 <p class="store-install__env">{{ _("Development only. The flag adds it to the product's development features, so a production build leaves it out.") }}</p>
@@ -390,33 +390,4 @@
 
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    /* Copy buttons: each names the element whose text it copies. */
-    (function () {
-        if (!navigator.clipboard) return;
-        document.addEventListener("click", function (event) {
-            var button = event.target.closest(".store-copy[data-copy-target]");
-            if (!button) return;
-            var source = document.getElementById(button.dataset.copyTarget);
-            if (!source) return;
-            var text = source.textContent.replace(/\s+/g, " ").trim();
-            navigator.clipboard.writeText(text).then(function () {
-                var label = button.querySelector("span");
-                var original = label ? (label.dataset.label || label.textContent) : "";
-                if (label) {
-                    label.dataset.label = original;
-                    label.textContent = button.dataset.copied;
-                }
-                button.classList.add("is-copied");
-                setTimeout(function () {
-                    if (label) label.textContent = original;
-                    button.classList.remove("is-copied");
-                }, 2000);
-            });
-        });
-    })();
-</script>
 {% endblock %}

@@ -130,6 +130,16 @@ def test_commands_are_full_invocations_with_their_summary(test_client, full_inde
     assert 'data-copy-target="mk-cmd-2"' in commands
 
 
+def test_the_copy_buttons_are_the_frameworks(test_client, full_index):
+    """The sheet had a copy script of its own on the same buttons the
+    framework's data-copy-target handles, so one click was handled twice."""
+    html = _html(test_client.get("/marketplace/events"))
+
+    assert 'data-copy-target="mk-install-cmd"' in html
+    assert "data-copied-label=" in html and "data-copy-label" in html
+    assert "navigator.clipboard" not in html
+
+
 def test_commands_left_the_provides_table(test_client, full_index):
     provides = _section(_html(test_client.get("/marketplace/events")), "provides")
     assert ">Commands<" not in provides

@@ -69,10 +69,10 @@
 {%- endmacro %}
 
 {# The Copy button of a command block: it copies the text of the element
-   whose id it names (see the copy script of the feature sheet). #}
+   whose id it names, through the framework's data-copy-target. #}
 {% macro copy_button(target, label=none) -%}
 <button class="store-copy" type="button" data-copy-target="{{ target }}"
-        data-copied="{{ _('Copied') }}"{% if label %} aria-label="{{ label }}"{% endif %}>{{ icon("copy") }}<span>{{ _("Copy") }}</span></button>
+        data-copied-label="{{ _('Copied') }}"{% if label %} aria-label="{{ label }}"{% endif %}>{{ icon("copy") }}<span data-copy-label>{{ _("Copy") }}</span></button>
 {%- endmacro %}
 
 {# A row of feature chips under a label, inside a .store-contract box. #}
