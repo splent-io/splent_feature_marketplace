@@ -330,3 +330,43 @@ def test_search_falls_back_when_elasticsearch_errors(remote_index, monkeypatch):
     monkeypatch.setattr(MarketplaceService, "_es_service", lambda self: _BrokenES([]))
     results = MarketplaceService().search(query="SMTP")
     assert [f["short"] for f in results] == ["mail"]
+
+
+# ── where a feature lives ─────────────────────────────────────────────────
+
+
+def test_the_origin_is_the_recorded_host():
+    from splent_io.splent_feature_marketplace.services import (
+        feature_location,
+        feature_origin,
+    )
+
+    entry = {
+        "org": "acme",
+        "repo": "splent_feature_x",
+        "source": "forge",
+        "host": "gitlab.com",
+    }
+    assert feature_origin(entry) == "gitlab.com"
+    assert feature_location(entry) == "gitlab.com/acme/splent_feature_x"
+
+
+def test_an_old_index_still_tells_the_origin_by_its_link():
+    from splent_io.splent_feature_marketplace.services import feature_origin
+
+    entry = {"source": "github", "github": {"url": "https://github.com/a/b"}}
+    assert feature_origin(entry) == "github.com"
+    assert feature_origin({"source": "workspace", "host": "x.org"}) is None
+
+
+def test_install_uses_the_reference_with_its_host():
+    from splent_io.splent_feature_marketplace.services import install_command
+
+    entry = {"id": "acme/splent_feature_x", "ref": "github.com/acme/splent_feature_x"}
+    assert (
+        install_command(entry)
+        == "splent feature:install github.com/acme/splent_feature_x"
+    )
+    assert install_command({"id": "splent-io/splent_feature_y"}) == (
+        "splent feature:install splent-io/splent_feature_y"
+    )

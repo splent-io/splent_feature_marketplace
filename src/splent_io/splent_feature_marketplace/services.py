@@ -22,6 +22,7 @@ import os
 import re
 import time
 import urllib.request
+from urllib.parse import urlparse
 
 from flask import current_app, has_app_context
 
@@ -495,12 +496,53 @@ def install_flag(feature):
     return INSTALL_ENV_FLAGS.get(str(feature.get("env") or "").strip().lower(), "")
 
 
+def feature_repository(feature):
+    """The repository facts of an entry, as a dict.
+
+    Indexes name them ``repository``. Older ones called them ``github``,
+    sometimes as a bare URL, and are still read.
+    """
+    for key in ("repository", "github"):
+        value = feature.get(key)
+        if isinstance(value, dict):
+            return value
+        if isinstance(value, str) and value:
+            return {"url": value}
+    return {}
+
+
+def feature_origin(feature):
+    """The host a feature's code lives on, or None for a workspace build.
+
+    Features of one product can come from different hosts, so the
+    marketplace says which. Older indexes do not record ``host``; the
+    repository link still tells.
+    """
+    if feature.get("source") == "workspace":
+        return None
+    host = feature.get("host")
+    if host:
+        return str(host)
+    return urlparse(feature_repository(feature).get("url") or "").netloc or None
+
+
+def feature_location(feature):
+    """``host/org/repo``, the full address of a feature."""
+    path = f"{feature.get('org')}/{feature.get('repo')}"
+    origin = feature_origin(feature)
+    return f"{origin}/{path}" if origin else path
+
+
 def install_command(feature):
-    """The one command that installs *feature* into the selected product."""
+    """The one command that installs *feature* into the selected product.
+
+    It uses the entry's ``ref``, which carries the host whenever the feature
+    lives anywhere but SPLENT's own forge, so the CLI fetches it from the
+    right place.
+    """
     flag = install_flag(feature)
-    return " ".join(
-        part for part in ("splent feature:install", feature.get("id"), flag) if part
-    )
+    ref = feature.get("ref") or feature.get("id")
+    return " ".join(part for part in ("splent feature:install", ref, flag) if part)
 
 
 def feature_commands(feature):

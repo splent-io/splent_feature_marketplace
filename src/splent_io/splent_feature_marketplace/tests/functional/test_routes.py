@@ -178,6 +178,30 @@ def test_a_feature_sheet_names_where_its_code_is(test_client, stub_index):
     assert "Local workspace" in html
 
 
+def _on_another_host(index):
+    """Move mail to GitHub, the way a third-party feature is indexed."""
+    mail = next(f for f in index["features"] if f["short"] == "mail")
+    mail.update(
+        source="forge",
+        host="github.com",
+        ref="github.com/acme/splent_feature_mail",
+        org="acme",
+        repository={"url": "https://github.com/acme/splent_feature_mail"},
+    )
+    mail.pop("github", None)
+
+
+def test_a_feature_on_another_host_says_so_everywhere(test_client, stub_index):
+    _on_another_host(stub_index)
+    html = _html(test_client.get("/marketplace/mail"))
+    assert "github.com/acme/splent_feature_mail</a>" in html
+    code = re.search(r'<code id="mk-install-cmd">(.*?)</code>', html, re.S).group(1)
+    words = " ".join(re.sub(r"<[^>]+>", "", code).split())
+    assert words == "splent feature:install github.com/acme/splent_feature_mail"
+    listing = _html(test_client.get("/marketplace"))
+    assert "github.com" in listing
+
+
 def test_spl_names_link_to_their_page_when_the_registry_is_installed(
     test_client, stub_index
 ):

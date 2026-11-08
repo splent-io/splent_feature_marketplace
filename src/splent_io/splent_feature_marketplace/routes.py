@@ -15,6 +15,9 @@ from flask_babel import gettext as _
 from splent_io.splent_feature_marketplace import marketplace_bp
 from splent_io.splent_feature_marketplace.services import (
     DEFAULT_FORGE_HOST,
+    feature_location,
+    feature_origin,
+    feature_repository,
     install_command,
     install_flag,
     line_rules,
@@ -42,18 +45,18 @@ def forge_host() -> str:
 
 
 def source_label(feature: dict, repo_url: str) -> str | None:
-    """What the Source row of a feature sheet says.
+    """What the Source row of a feature sheet says: the host the code is on.
 
-    The index records "github" for any entry read at a released tag, a name
-    kept from before the forge was configurable. The reader is told where
-    the code actually is: the host of the repository link beside it.
+    The index records it as ``host``. Entries without it (older indexes,
+    which said "github" for any released tag) fall back to the host of the
+    repository link beside it.
     """
     source = feature.get("source")
     if not source:
         return None
     if source == "workspace":
         return _("Local workspace")
-    return urlparse(repo_url or "").netloc or None
+    return feature_origin(feature) or urlparse(repo_url or "").netloc or None
 
 
 def index_repository(index_url: str, forge: str) -> tuple[str, str]:
@@ -132,6 +135,7 @@ def index():
         categories=marketplace_service.categories(),
         total_features=len(marketplace_service.all_features()),
         total_spls=len(marketplace_service.spls()),
+        origin_of=feature_origin,
     )
 
 
@@ -220,14 +224,13 @@ def publish():
 
 def repo_url_for(feature: dict) -> str:
     """The repository link of a feature sheet."""
-    github = feature.get("github")
-    if isinstance(github, str) and github:
-        return github
-    if isinstance(github, dict) and github.get("url"):
-        return github["url"]
-    # No URL in the index (a --local build): build one from the configured
-    # forge (see forge_host).
-    return f"https://{forge_host()}/{feature.get('org')}/{feature.get('repo')}"
+    url = feature_repository(feature).get("url")
+    if url:
+        return url
+    # No URL in the index (a --local build): build one from the host the
+    # entry names, else the configured forge (see forge_host).
+    host = feature.get("host") or forge_host()
+    return f"https://{host}/{feature.get('org')}/{feature.get('repo')}"
 
 
 @marketplace_bp.route("/marketplace/<short>", methods=["GET"])
@@ -263,6 +266,7 @@ def detail(short):
         feature=feature,
         sheet=sheet,
         repo_url=repo_url,
+        location=feature_location(feature),
         source_label=source_label(feature, repo_url),
         pypi_version=pypi_version,
         pypi_has_current=pypi_has_current,

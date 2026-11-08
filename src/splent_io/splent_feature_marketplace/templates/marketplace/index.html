@@ -86,6 +86,10 @@
                 {% else %}
                 <span class="store-meta-item">{{ mk.icon("git-branch", 14) }}{{ _("source only") }}</span>
                 {% endif %}
+                {% set origin = origin_of(f) %}
+                {% if origin %}
+                <span class="store-meta-item" title="{{ _('Where the code lives') }}">{{ mk.icon("server", 14) }}{{ origin }}</span>
+                {% endif %}
                 {% if f.used_by %}
                 <span class="store-meta-item">{{ mk.icon("users", 14) }}{{ _("used by %(count)d", count=f.used_by|length) }}</span>
                 {% endif %}
