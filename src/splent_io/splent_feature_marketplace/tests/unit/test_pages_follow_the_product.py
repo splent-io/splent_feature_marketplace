@@ -43,17 +43,14 @@ def test_the_products_config_outranks_the_environment(monkeypatch):
         assert routes.forge_host() == "git.example.org"
 
 
-def test_the_publish_page_links_the_configured_registry(env):
-    page = env.get_template("marketplace/publish.html").render(
-        forge="git.example.org",
-        registry_url="https://git.example.org/acme/acme_index",
-        registry_label="acme/acme_index",
-    )
+def test_the_publish_page_lists_through_a_release(env):
+    page = env.get_template("marketplace/publish.html").render()
 
-    assert 'href="https://git.example.org/acme/acme_index"' in page
-    assert "registry.toml in acme/acme_index" in page
-    assert "your organisation or repository on git.example.org" in page
-    assert "git.splent.io" not in page
+    assert "splent login" in page
+    assert "splent feature:release" in page
+    assert "lists the feature in this marketplace" in page
+    assert "pull request" not in page
+    assert "registry.toml" not in page
     assert "github" not in page.lower()
 
 

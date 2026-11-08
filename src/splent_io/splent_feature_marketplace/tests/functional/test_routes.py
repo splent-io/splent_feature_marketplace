@@ -149,18 +149,20 @@ def test_spls_page_shows_groups_and_features(test_client, stub_index):
 # ── GET /marketplace/publish ──────────────────────────────────────────────
 
 
-def test_publish_page_explains_the_release_and_registry_flow(test_client, stub_index):
+def test_publish_page_explains_the_login_and_release_flow(test_client, stub_index):
     response = test_client.get("/marketplace/publish")
     assert response.status_code == 200
     html = _html(response)
     assert "Publish your feature" in html
-    # The three mechanics: release command, registry PR, no upload API.
+    # Sign in once, release, and the release lists it: no pull request.
+    assert "splent login" in html
     assert "splent feature:release" in html
-    assert "splent-io/splent_index" in html
+    assert "lists the feature in this marketplace" in html
+    assert "registry.toml" not in html
     assert "https://docs.splent.io/marketplace/publishing" in html
 
 
-def test_publish_page_names_the_configured_forge_not_github(test_client, stub_index):
+def test_publish_page_does_not_name_github(test_client, stub_index):
     app = test_client.application
     previous = app.config.get("SPLENT_FORGE_HOST")
     app.config["SPLENT_FORGE_HOST"] = "git.example.org"
@@ -169,7 +171,6 @@ def test_publish_page_names_the_configured_forge_not_github(test_client, stub_in
     finally:
         app.config["SPLENT_FORGE_HOST"] = previous
     assert "github" not in html.lower()
-    assert "on git.example.org" in html
 
 
 def test_a_feature_sheet_names_where_its_code_is(test_client, stub_index):

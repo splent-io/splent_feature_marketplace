@@ -581,36 +581,25 @@ msgstr ""
 msgid "Release it"
 msgstr "Publica una versión"
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:37
+msgid "Sign in once"
+msgstr "Inicia sesión una vez"
+
 msgid ""
-"One command bumps the version, regenerates the contract, tags the "
-"repository and uploads to PyPI. The Git tag IS the publication. There is "
-"no separate submission step."
+"Your account in this marketplace is what lists your feature. Sign in from "
+"the CLI with the same account you publish product lines with."
 msgstr ""
-"Un solo comando sube la versión, regenera el contrato, etiqueta el "
-"repositorio y lo publica en PyPI. La etiqueta de Git ES la publicación. "
-"No hay un paso de envío aparte."
+"Tu cuenta en este marketplace es la que da de alta tu feature. Inicia "
+"sesión desde la CLI con la misma cuenta con la que publicas líneas de "
+"producto."
 
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:48
-msgid "Get listed"
-msgstr "Entra en el índice"
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:49
-#, python-format
 msgid ""
-"Open a pull request adding your organisation or repository on %(forge)s "
-"to the registry file of the index. Once reviewed and merged, the indexer "
-"reads your released tags. You never push data into the marketplace."
+"One command bumps the version, regenerates the contract, tags your "
+"repository, uploads to PyPI and lists the feature in this marketplace. "
+"There is no separate submission step."
 msgstr ""
-"Abre una pull request para añadir tu organización o tu repositorio de "
-"%(forge)s al fichero de registro del índice. Una vez revisada y "
-"fusionada, el indexador lee tus etiquetas publicadas. Nunca envías datos "
-"al marketplace."
-
-#: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:51
-#, python-format
-msgid "registry.toml in %(repository)s"
-msgstr "registry.toml en %(repository)s"
+"Un solo comando sube la versión, regenera el contrato, etiqueta tu "
+"repositorio, lo publica en PyPI y da de alta la feature en este "
+"marketplace. No hay un paso de envío aparte."
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:59
 msgid "You are in"
@@ -618,14 +607,14 @@ msgstr "Ya estás dentro"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:60
 msgid ""
-"The index rebuilds automatically from the latest released tags. Your "
-"feature appears here with its contract, dependencies and collisions. To "
-"fix or update anything, just release again."
+"The index rebuilds within a couple of minutes from your latest released "
+"tag, and your feature appears here with its contract, dependencies and "
+"collisions. To fix or update anything, release again."
 msgstr ""
-"El índice se reconstruye solo a partir de las últimas etiquetas "
-"publicadas. Tu feature aparece aquí con su contrato, sus dependencias y "
-"sus colisiones. Para corregir o actualizar cualquier cosa, publica otra "
-"versión."
+"El índice se reconstruye en un par de minutos a partir de tu última "
+"etiqueta publicada, y tu feature aparece aquí con su contrato, sus "
+"dependencias y sus colisiones. Para corregir o actualizar cualquier cosa, "
+"publica otra versión."
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:62
 msgid "Browse the catalog"
@@ -672,8 +661,8 @@ msgid "A feature"
 msgstr "Una feature"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:102
-msgid "No account, no upload"
-msgstr "Sin cuenta ni subida"
+msgid "A release, no upload"
+msgstr "Una versión, sin subidas"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:105
 msgid "A product line"
@@ -782,3 +771,10 @@ msgstr "elige las que quieras"
 
 msgid "%(name)s stands for the name of the product that takes the feature."
 msgstr "%(name)s es el nombre del producto que incorpora la feature."
+
+msgid ""
+"Listing a feature sends only where its repository is. What the catalog "
+"shows is still read from its released tag."
+msgstr ""
+"Dar de alta una feature solo envía dónde está su repositorio. Lo que "
+"muestra el catálogo se sigue leyendo de su etiqueta publicada."

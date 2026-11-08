@@ -33,8 +33,20 @@
                 <li class="store-howto__step">
                     <span class="store-howto__num">2</span>
                     <div>
+                        <h2 class="store-howto__title">{{ mk.icon("lock") }}{{ _("Sign in once") }}</h2>
+                        <p class="store-howto__text">{{ _("Your account in this marketplace is what lists your feature. Sign in from the CLI with the same account you publish product lines with.") }}</p>
+                        <div class="store-terminal">
+                            <span class="store-terminal__prompt">$</span>
+                            <code>splent login</code>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="store-howto__step">
+                    <span class="store-howto__num">3</span>
+                    <div>
                         <h2 class="store-howto__title">{{ mk.icon("tag") }}{{ _("Release it") }}</h2>
-                        <p class="store-howto__text">{{ _("One command bumps the version, regenerates the contract, tags the repository and uploads to PyPI. The Git tag IS the publication. There is no separate submission step.") }}</p>
+                        <p class="store-howto__text">{{ _("One command bumps the version, regenerates the contract, tags your repository, uploads to PyPI and lists the feature in this marketplace. There is no separate submission step.") }}</p>
                         <div class="store-terminal">
                             <span class="store-terminal__prompt">$</span>
                             <code>splent feature:release</code>
@@ -43,21 +55,10 @@
                 </li>
 
                 <li class="store-howto__step">
-                    <span class="store-howto__num">3</span>
-                    <div>
-                        <h2 class="store-howto__title">{{ mk.icon("git-branch") }}{{ _("Get listed") }}</h2>
-                        <p class="store-howto__text">{{ _("Open a pull request adding your organisation or repository on %(forge)s to the registry file of the index. Once reviewed and merged, the indexer reads your released tags. You never push data into the marketplace.", forge=forge) }}</p>
-                        <p class="store-howto__text">
-                            <a href="{{ registry_url }}" target="_blank" rel="noopener">{{ _("registry.toml in %(repository)s", repository=registry_label) }}{{ mk.trailing_icon("external-link") }}</a>
-                        </p>
-                    </div>
-                </li>
-
-                <li class="store-howto__step">
                     <span class="store-howto__num">4</span>
                     <div>
                         <h2 class="store-howto__title">{{ mk.icon("check-circle") }}{{ _("You are in") }}</h2>
-                        <p class="store-howto__text">{{ _("The index rebuilds automatically from the latest released tags. Your feature appears here with its contract, dependencies and collisions. To fix or update anything, just release again.") }}</p>
+                        <p class="store-howto__text">{{ _("The index rebuilds within a couple of minutes from your latest released tag, and your feature appears here with its contract, dependencies and collisions. To fix or update anything, release again.") }}</p>
                         <p class="store-howto__text">
                             <a href="{{ url_for('marketplace.index') }}">{{ _("Browse the catalog") }}{{ mk.trailing_icon("arrow-right") }}</a>
                         </p>
@@ -99,7 +100,7 @@
             <div class="store-meta-card">
                 <div class="store-meta-row">
                     <span class="store-meta-row__label">{{ _("A feature") }}</span>
-                    <span class="store-meta-row__value store-muted">{{ _("No account, no upload") }}</span>
+                    <span class="store-meta-row__value store-muted">{{ _("A release, no upload") }}</span>
                 </div>
                 <div class="store-meta-row">
                     <span class="store-meta-row__label">{{ _("A product line") }}</span>
@@ -120,6 +121,7 @@
             <div class="store-install">
                 <p class="store-install__title">{{ mk.icon("info") }}{{ _("Why no upload?") }}</p>
                 <p class="store-install__hint">{{ _("Anything uploaded can drift from the code it describes. Here the index is derived from released tags, so it can always be thrown away and rebuilt. It is never a second source of truth.") }}</p>
+                <p class="store-install__hint">{{ _("Listing a feature sends only where its repository is. What the catalog shows is still read from its released tag.") }}</p>
                 <p class="store-install__hint">{{ _("A product line is the exception. Its model is deposited on UVLHub, and the marketplace holds the key for that.") }}</p>
                 <p class="store-install__hint">
                     <a href="https://docs.splent.io/marketplace/publishing" target="_blank" rel="noopener">{{ _("Read the full publishing guide") }}{{ mk.trailing_icon("external-link") }}</a>

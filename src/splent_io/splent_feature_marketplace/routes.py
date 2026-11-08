@@ -26,10 +26,6 @@ from splent_framework.services.service_locator import service_proxy
 
 marketplace_service = service_proxy("MarketplaceService")
 
-# Where the shared index lives on the default forge. A product whose index is
-# served from a forge points at that repository instead (index_repository).
-DEFAULT_INDEX_REPOSITORY = "splent-io/splent_index"
-
 
 def forge_host() -> str:
     """The forge this product's features live on.
@@ -57,22 +53,6 @@ def source_label(feature: dict, repo_url: str) -> str | None:
     if source == "workspace":
         return _("Local workspace")
     return feature_origin(feature) or urlparse(repo_url or "").netloc or None
-
-
-def index_repository(index_url: str, forge: str) -> tuple[str, str]:
-    """The repository holding the index registry, as (url, "org/repo").
-
-    A forge serves a raw file at <repo>/raw/..., so an index read from one
-    names its own repository. An index served from anywhere else falls back
-    to the default index repository on the configured forge.
-    """
-    parsed = urlparse(index_url or "")
-    path = parsed.path
-    if parsed.scheme and parsed.netloc and "/raw/" in path:
-        repo_path = path.split("/raw/", 1)[0].strip("/")
-        if repo_path.count("/") == 1:
-            return f"{parsed.scheme}://{parsed.netloc}/{repo_path}", repo_path
-    return f"https://{forge}/{DEFAULT_INDEX_REPOSITORY}", DEFAULT_INDEX_REPOSITORY
 
 
 def spl_detail_url(name: str) -> str | None:
@@ -203,21 +183,14 @@ def spls():
 
 @marketplace_bp.route("/marketplace/publish", methods=["GET"])
 def publish():
-    """How third parties publish: release a tag on their forge, then a pull
-    request to the index registry.
+    """How third parties publish: sign in once, then release. The release
+    lists the feature here and the next index build reads it.
 
     Static rules outrank converter rules in werkzeug, so this never falls
     through to detail(<short>) even though both share the prefix.
     """
-    forge = forge_host()
-    registry_url, registry_label = index_repository(
-        current_app.config.get("SPLENT_INDEX_URL", ""), forge
-    )
     return render_template(
         "marketplace/publish.html",
-        forge=forge,
-        registry_url=registry_url,
-        registry_label=registry_label,
         account_url=account_url(),
         account_is_signup=SIGNUP_ENDPOINT in current_app.view_functions,
     )

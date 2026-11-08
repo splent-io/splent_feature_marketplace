@@ -17,7 +17,6 @@ from flask_babel import Babel
 from splent_io.splent_feature_marketplace import routes
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "templates" / "marketplace"
-INDEX_URL = "https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json"
 
 
 @pytest.fixture()
@@ -54,31 +53,6 @@ def test_a_local_build_says_so(request_context):
 
 def test_no_source_means_no_row(request_context):
     assert routes.source_label({}, "https://git.splent.io/a/b") is None
-
-
-# ── The registry the publishing page links to ──────────────────────────
-
-
-def test_the_registry_is_the_repository_the_index_is_served_from():
-    assert routes.index_repository(INDEX_URL, "git.splent.io") == (
-        "https://git.splent.io/splent-io/splent_index",
-        "splent-io/splent_index",
-    )
-
-
-def test_a_private_index_points_at_its_own_registry():
-    url = "https://git.example.org/acme/acme_index/raw/branch/main/index.json"
-
-    assert routes.index_repository(url, "git.example.org") == (
-        "https://git.example.org/acme/acme_index",
-        "acme/acme_index",
-    )
-
-
-def test_an_index_not_served_from_a_forge_falls_back_to_the_configured_one():
-    assert routes.index_repository(
-        "https://cdn.example.org/index.json", "git.example.org"
-    ) == ("https://git.example.org/splent-io/splent_index", "splent-io/splent_index")
 
 
 def test_the_forge_host_comes_from_the_environment(monkeypatch):
