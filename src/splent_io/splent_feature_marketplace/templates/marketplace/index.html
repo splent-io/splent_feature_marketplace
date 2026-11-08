@@ -64,7 +64,7 @@
     {% if features %}
     <div class="store-grid">
         {% for f in features %}
-        <a class="store-card" href="{{ url_for('marketplace.detail', short=f.short) }}">
+        <a class="store-card" href="{{ url_for('marketplace.detail', short=link_of(f)) }}">
             <div class="store-card__top">
                 {{ mk.monogram(f.short) }}
                 <div class="store-card__idline">

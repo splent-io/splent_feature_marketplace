@@ -136,6 +136,7 @@ def index():
         total_features=len(marketplace_service.all_features()),
         total_spls=len(marketplace_service.spls()),
         origin_of=feature_origin,
+        link_of=marketplace_service.link_key,
     )
 
 
@@ -233,7 +234,7 @@ def repo_url_for(feature: dict) -> str:
     return f"https://{host}/{feature.get('org')}/{feature.get('repo')}"
 
 
-@marketplace_bp.route("/marketplace/<short>", methods=["GET"])
+@marketplace_bp.route("/marketplace/<path:short>", methods=["GET"])
 def detail(short):
     """Full feature sheet: contract, dependencies, install command."""
     feature = marketplace_service.find(short)

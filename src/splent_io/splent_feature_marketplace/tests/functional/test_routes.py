@@ -202,6 +202,37 @@ def test_a_feature_on_another_host_says_so_everywhere(test_client, stub_index):
     assert "github.com" in listing
 
 
+def test_two_hosts_with_one_short_name_each_open_their_own_sheet(
+    test_client, stub_index
+):
+    import copy
+
+    ours = next(f for f in stub_index["features"] if f["short"] == "mail")
+    theirs = copy.deepcopy(ours)
+    stub_index["features"].append(theirs)
+    theirs.update(
+        source="forge",
+        host="github.com",
+        ref="github.com/acme/splent_feature_mail",
+        org="acme",
+        description="Mail from somewhere else",
+        repository={"url": "https://github.com/acme/splent_feature_mail"},
+    )
+    theirs.pop("github", None)
+
+    listing = _html(test_client.get("/marketplace"))
+    assert 'href="/marketplace/github.com/acme/splent_feature_mail"' in listing
+    assert f'href="/marketplace/{ours["id"]}"' in listing
+    html = _detail(test_client, "github.com/acme/splent_feature_mail")
+    assert "Mail from somewhere else" in html
+    assert "Mail from somewhere else" not in _detail(test_client, ours["id"])
+
+
+def test_a_unique_short_name_keeps_its_short_link(test_client, stub_index):
+    listing = _html(test_client.get("/marketplace"))
+    assert 'href="/marketplace/events"' in listing
+
+
 def test_spl_names_link_to_their_page_when_the_registry_is_installed(
     test_client, stub_index
 ):

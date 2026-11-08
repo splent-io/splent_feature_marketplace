@@ -227,11 +227,35 @@ class MarketplaceService:
         return sorted(features, key=lambda f: f.get("short") or "")
 
     def find(self, short):
-        """A single feature by its short name (or repo name). None if absent."""
-        for feature in self.all_features():
+        """A single feature by its address or its short name. None if absent.
+
+        The address is what pkg.go.dev keys a package by: ``host/org/repo``,
+        or ``org/repo`` and the ``ref`` the index records. Two hosts may hold
+        a feature with the same short name, so the address always wins; the
+        short name (or repo name) still finds a feature it alone names.
+        """
+        features = self.all_features()
+        for feature in features:
+            if short in (
+                feature.get("ref"),
+                feature.get("id"),
+                feature_location(feature),
+            ):
+                return feature
+        for feature in features:
             if feature.get("short") == short or feature.get("repo") == short:
                 return feature
         return None
+
+    def link_key(self, feature):
+        """What the catalogue links *feature* by: its short name when no
+        other feature shares it, else its address, so every card opens its
+        own sheet."""
+        short = feature.get("short")
+        clash = sum(1 for f in self.all_features() if f.get("short") == short)
+        if short and clash == 1:
+            return short
+        return feature.get("ref") or feature.get("id") or feature_location(feature)
 
     # ── optional Elasticsearch (soft dependency) ─────────────────────────
 
@@ -319,8 +343,11 @@ class MarketplaceService:
         if query:
             ranked = self._es_search_shorts(query.strip())
             if ranked is not None:
-                by_short = {f["short"]: f for f in results}
-                return [by_short[s] for s in ranked if s in by_short]
+                # Two hosts can share a short name: keep every feature.
+                by_short = {}
+                for f in results:
+                    by_short.setdefault(f.get("short"), []).append(f)
+                return [f for s in dict.fromkeys(ranked) for f in by_short.get(s, [])]
             needle = query.strip().lower()
             results = [
                 f
