@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_marketplace"
-version = "0.5.0"
+version = "0.6.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -30,7 +30,7 @@ description = "Public SPLENT marketplace catalog. Browse features, their contrac
 archetype = "light"
 
 [tool.splent.contract.provides]
-routes     = ["/", "/marketplace", "/marketplace/<short>", "/marketplace/publish", "/marketplace/spls"]
+routes     = ["/", "/marketplace", "/marketplace/<path:short>", "/marketplace/publish", "/marketplace/spls"]
 blueprints = ["marketplace_bp"]
 models     = []
 commands   = []
