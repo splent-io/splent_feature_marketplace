@@ -137,7 +137,7 @@ SAMPLE_INDEX = {
         {
             "name": "cms_spl",
             "description": "CMS SPL for content-driven sites",
-            "uvl": {"mirror": "uvlhub.io", "doi": "", "file": "cms_spl.uvl"},
+            "uvl": {"mirror": "uvl.example.org", "doi": "", "file": "cms_spl.uvl"},
             "model": {
                 "features": {
                     "theme": {

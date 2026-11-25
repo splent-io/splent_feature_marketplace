@@ -627,22 +627,22 @@ msgstr "Publica una línea de producto"
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:74
 msgid ""
 "A product line is a UVL model over published features. It goes through "
-"this marketplace, which deposits the model on UVLHub and records its DOI,"
-" so you need an account here. Sign in once from the CLI, then publish the"
-" line from your workspace."
+"this marketplace, which deposits the model on the UVL repository and "
+"records its DOI, so you need an account here. Sign in once from the CLI, "
+"then publish the line from your workspace."
 msgstr ""
 "Una línea de producto es un modelo UVL sobre features publicadas. Se "
-"publica a través de este marketplace, que deposita el modelo en UVLHub y "
-"registra su DOI, así que necesitas una cuenta aquí. Inicia sesión una vez"
+"publica a través de este marketplace, que deposita el modelo en el "
+"repositorio UVL y registra su DOI, así que necesitas una cuenta aquí. Inicia sesión una vez"
 " desde la CLI y publica la línea desde tu workspace."
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:89
 msgid ""
 "Publishing the line again records a new version under the same DOI. You "
-"never hold a UVLHub key."
+"never hold a key of the UVL repository."
 msgstr ""
 "Volver a publicar la línea registra una nueva versión con el mismo DOI. "
-"Nunca necesitas una clave de UVLHub."
+"Nunca necesitas una clave del repositorio UVL."
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:91
 msgid "Create an account"
@@ -700,11 +700,11 @@ msgstr ""
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:123
 msgid ""
-"A product line is the exception. Its model is deposited on UVLHub, and "
-"the marketplace holds the key for that."
+"A product line is the exception. Its model is deposited on the UVL "
+"repository, and the marketplace holds the key for that."
 msgstr ""
-"Las líneas de producto son la excepción. Su modelo se deposita en UVLHub,"
-" y la clave para hacerlo la tiene el marketplace."
+"Las líneas de producto son la excepción. Su modelo se deposita en el "
+"repositorio UVL, y la clave para hacerlo la tiene el marketplace."
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/publish.html:125
 msgid "Read the full publishing guide"
