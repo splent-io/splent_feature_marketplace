@@ -15,7 +15,7 @@
 {% block content %}
 <div class="container">
     {% if lines | length > 1 %}
-    <div class="store-chiprow">
+    <div class="store-chiprow store-chiprow--first">
         <span class="store-chiprow__label">{{ _("Product line") }}</span>
         <a class="store-chip {{ 'is-active' if not line }}" href="{{ url_for('marketplace.products') }}">{{ _("All") }}</a>
         {% for l in lines %}

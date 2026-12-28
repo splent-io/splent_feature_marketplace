@@ -27,7 +27,7 @@
             {% endif %}
 
             <section class="store-section" id="features">
-                <h2 class="store-section__title">{{ mk.icon("package") }}{{ _("Features") }}</h2>
+                <h2 class="store-section__title store-section__title--block">{{ _("Features") }}</h2>
                 <div class="store-chipset">
                     {% for f in product.features %}{{ mk.feature_chip(f.short, external=f.short not in known_shorts) }}{% endfor %}
                 </div>

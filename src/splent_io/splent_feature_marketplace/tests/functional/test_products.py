@@ -80,6 +80,14 @@ def test_the_page_is_the_readme_of_the_repository(test_client, products):
     assert 'href="https://docs.splent.io"' in page
 
 
+def test_a_link_of_a_repository_on_github_leads_to_its_file(test_client, products):
+    products[0]["repository"]["url"] = "https://github.com/acme/campus_site"
+    page = test_client.get("/marketplace/products/campus_site").get_data(as_text=True)
+    assert (
+        'href="https://github.com/acme/campus_site/blob/HEAD/deploy/README.md"' in page
+    )
+
+
 def test_the_readme_cannot_run_a_script(test_client, products):
     page = test_client.get("/marketplace/products/campus_site").get_data(as_text=True)
     assert "alert(1)</script>" not in page

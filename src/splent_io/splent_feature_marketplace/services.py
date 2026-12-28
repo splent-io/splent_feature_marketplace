@@ -876,10 +876,12 @@ def product_readme(product):
     html = render_markdown(text, external_links_new_tab=True)
     repo_url = product_repository(product)
     if repo_url:
+        # GitHub shows a file under /blob/, the forge under /src/.
+        view = "blob" if urlparse(repo_url).netloc == "github.com" else "src"
         html = Markup(
             re.sub(
                 r'(<a href=")(?![a-z][a-z0-9+.-]*:|[/#])(?:\./)?',
-                lambda match: f"{match.group(1)}{repo_url}/src/HEAD/",
+                lambda match: f"{match.group(1)}{repo_url}/{view}/HEAD/",
                 str(html),
             )
         )
