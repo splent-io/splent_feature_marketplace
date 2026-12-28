@@ -136,6 +136,42 @@ def test_cache_expires_after_ttl(monkeypatch, sample_index):
     assert fetch.call_count == 2
 
 
+def test_an_index_that_is_down_is_not_asked_for_on_every_page(
+    monkeypatch, sample_index
+):
+    """Each page waited up to ten seconds for it, and so did every worker."""
+    fetch = MagicMock(side_effect=URLError("network down"))
+    monkeypatch.setattr(MarketplaceService, "_fetch_remote", fetch)
+    now = [1000.0]
+    monkeypatch.setattr(services, "time", types.SimpleNamespace(time=lambda: now[0]))
+    service = MarketplaceService()
+
+    service.all_features()
+    service.all_features()
+    service.spls()
+    assert fetch.call_count == 1
+
+    now[0] += services.RETRY_SECONDS
+    fetch.side_effect = None
+    fetch.return_value = sample_index
+    assert [f["short"] for f in service.all_features()] == ["events", "mail", "theme"]
+
+
+def test_the_last_good_index_is_served_while_it_is_down(monkeypatch, sample_index):
+    fetch = MagicMock(return_value=sample_index)
+    monkeypatch.setattr(MarketplaceService, "_fetch_remote", fetch)
+    now = [1000.0]
+    monkeypatch.setattr(services, "time", types.SimpleNamespace(time=lambda: now[0]))
+    service = MarketplaceService()
+    service.all_features()
+
+    fetch.side_effect = URLError("network down")
+    now[0] += services.CACHE_TTL_SECONDS + 1
+    for _page in range(3):
+        assert len(service.all_features()) == 3
+    assert fetch.call_count == 2
+
+
 def test_local_cache_is_preferred_over_remote(network_down, monkeypatch, sample_index):
     # Local-first: a readable workspace cache is served without ever touching
     # the network (network_down would make any remote attempt blow up).

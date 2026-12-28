@@ -188,7 +188,9 @@ def reset_marketplace_cache():
     """Keep the module-level TTL cache isolated between tests."""
 
     def _reset():
-        marketplace_services._cache.update({"index": None, "fetched_at": 0.0})
+        marketplace_services._cache.update(
+            {"index": None, "fetched_at": 0.0, "failed_at": None}
+        )
         marketplace_services._cache.pop("es_indexed_for", None)
 
     _reset()

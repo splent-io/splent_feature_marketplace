@@ -40,6 +40,9 @@ DEFAULT_INDEX_URL = (
 # static JSON on a CDN is cheap to re-read. Products can raise it.
 CACHE_TTL_SECONDS = 60
 FETCH_TIMEOUT_SECONDS = 10
+# How long the published index is left alone after it could not be read. While
+# it is down every page would otherwise wait FETCH_TIMEOUT_SECONDS for it.
+RETRY_SECONDS = 30
 INDEX_SCHEMA = 1
 
 EMPTY_INDEX = {"features": [], "spls": [], "collisions": []}
@@ -79,7 +82,7 @@ FRAMEWORK_DISTRIBUTION = "splent-framework"
 PRODUCT_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
 
 # Module-level TTL cache (see module docstring).
-_cache = {"index": None, "fetched_at": 0.0}
+_cache = {"index": None, "fetched_at": 0.0, "failed_at": None}
 
 
 class MarketplaceService:
@@ -170,6 +173,18 @@ class MarketplaceService:
             return None
         return data if self._is_index(data) else None
 
+    def _read_remote(self, now, force=False):
+        """The published index, or None when it cannot be read.
+
+        Once it could not, it is not asked again for RETRY_SECONDS.
+        """
+        failed_at = _cache["failed_at"]
+        if not force and failed_at is not None and now - failed_at < RETRY_SECONDS:
+            return None
+        remote = self._read_valid(self._fetch_remote)
+        _cache["failed_at"] = now if remote is None else None
+        return remote
+
     @staticmethod
     def _newer_index(local, remote):
         """The more recently generated of two indexes.
@@ -208,7 +223,7 @@ class MarketplaceService:
         # marketplace:index gets their own build, and a server whose copy is
         # older than the published one follows the published one.
         local = self._read_valid(self._read_local)
-        remote = self._read_valid(self._fetch_remote)
+        remote = self._read_remote(now, force)
         index = self._newer_index(local, remote)
         if index is None:
             # Neither source is usable: keep serving the last good copy
