@@ -76,6 +76,15 @@
             </section>
             {% endif %}
 
+            {% if products %}
+            <section class="store-section" id="products">
+                <h2 class="store-section__title">{{ mk.icon("package") }}{{ _("Products that use it") }}</h2>
+                <div class="store-chipset">
+                    {% for p in products %}{{ mk.product_chip(p.name, p.version) }}{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
             {% set has_provides = provides.models or provides.services or provides.routes
                                   or provides.hooks or provides.signals or provides.translations %}
             {% if has_provides or not sheet.commands %}

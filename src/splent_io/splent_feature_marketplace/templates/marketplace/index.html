@@ -25,6 +25,8 @@
             <span><strong>{{ total_features }}</strong> {{ ngettext("feature", "features", total_features) }}</span>
             <span class="store-dot" aria-hidden="true">·</span>
             <a class="store-hero__statlink" href="{{ url_for('marketplace.spls') }}"><strong>{{ total_spls }}</strong> {{ ngettext("product line", "product lines", total_spls) }}</a>
+            {% if total_products %}<span class="store-dot" aria-hidden="true">·</span>
+            <a class="store-hero__statlink" href="{{ url_for('marketplace.products') }}"><strong>{{ total_products }}</strong> {{ ngettext("product", "products", total_products) }}</a>{% endif %}
         </p>
         {% endif %}
     </div>

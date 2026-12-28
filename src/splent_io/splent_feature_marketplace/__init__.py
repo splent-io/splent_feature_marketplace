@@ -21,6 +21,12 @@ def init_feature(app):
         order=20,
     )
     register_nav_item(
+        key="marketplace_products",
+        label="Products",
+        href="/marketplace/products",
+        order=22,
+    )
+    register_nav_item(
         key="marketplace_publish",
         label="Publish",
         href="/marketplace/publish",

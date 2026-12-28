@@ -33,6 +33,21 @@
                 {% endif %}
             </header>
 
+            {% if spl.products %}
+            <details class="store-fold" open>
+                <summary class="store-fold__summary">
+                    {{ mk.icon("package") }}
+                    <span class="store-fold__label">{{ _("Products") }}</span>
+                    <span class="store-fold__hint">{{ _("built from this line") }}</span>
+                    <span class="store-fold__count">{{ spl.products | length }}</span>
+                    {{ mk.icon("chevron-down") }}
+                </summary>
+                <div class="store-fold__body store-chipset">
+                    {% for p in spl.products %}{{ mk.product_chip(p.name) }}{% endfor %}
+                </div>
+            </details>
+            {% endif %}
+
             {% if spl.mandatory %}
             <details class="store-fold">
                 <summary class="store-fold__summary">

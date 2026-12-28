@@ -21,6 +21,10 @@ from splent_io.splent_feature_marketplace.services import (
     install_command,
     install_flag,
     line_rules,
+    product_features,
+    product_line,
+    product_readme,
+    product_repository,
 )
 from splent_framework.services.service_locator import service_proxy
 
@@ -115,6 +119,7 @@ def index():
         categories=marketplace_service.categories(),
         total_features=len(marketplace_service.all_features()),
         total_spls=len(marketplace_service.spls()),
+        total_products=len(marketplace_service.products()),
         origin_of=feature_origin,
         link_of=marketplace_service.link_key,
     )
@@ -176,9 +181,60 @@ def spls():
                     else None
                 ),
                 "detail_url": spl_detail_url(spl.get("name")),
+                "products": marketplace_service.products_of_line(spl.get("name")),
             }
         )
     return render_template("marketplace/spls.html", spls=spl_views)
+
+
+def product_view(product: dict) -> dict:
+    """What a card and a page say of one product."""
+    line = product_line(product)
+    known = {spl.get("name") for spl in marketplace_service.spls()}
+    return {
+        "name": product["name"],
+        "description": product.get("description"),
+        "version": str(product.get("version") or "").lstrip("v"),
+        "line": line,
+        # A line that is not published here has no page to lead to.
+        "line_url": spl_link(line) if line in known else None,
+        "features": product_features(product),
+    }
+
+
+@marketplace_bp.route("/marketplace/products", methods=["GET"])
+def products():
+    """The products built with SPLENT, by the line each comes from."""
+    line = (request.args.get("line") or "").strip() or None
+    views = [product_view(p) for p in marketplace_service.products()]
+    return render_template(
+        "marketplace/products.html",
+        products=[v for v in views if line is None or v["line"] == line],
+        lines=sorted({v["line"] for v in views if v["line"]}),
+        line=line,
+    )
+
+
+@marketplace_bp.route("/marketplace/products/<name>", methods=["GET"])
+def product(name):
+    """One product: its README, its line and its features."""
+    entry = marketplace_service.find_product(name)
+    if entry is None:
+        abort(404)
+    spl = entry.get("spl") if isinstance(entry.get("spl"), dict) else {}
+    return render_template(
+        "marketplace/product.html",
+        product=product_view(entry),
+        readme=product_readme(entry),
+        repo_url=product_repository(entry),
+        doi=spl.get("doi"),
+        siblings=[
+            p["name"]
+            for p in marketplace_service.products_of_line(product_line(entry))
+            if p["name"] != name
+        ],
+        known_shorts=marketplace_service.known_shorts(),
+    )
 
 
 @marketplace_bp.route("/marketplace/publish", methods=["GET"])
@@ -253,6 +309,7 @@ def detail(short):
         # unlinked chip instead of a link to a 404.
         known_shorts=marketplace_service.known_shorts(),
         collisions=marketplace_service.collisions_for(feature.get("short")),
+        products=marketplace_service.products_using(feature),
     )
 
 

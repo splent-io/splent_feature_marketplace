@@ -1,0 +1,67 @@
+{% extends "public_base.html" %}
+{% import "marketplace/_macros.html" as mk %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <header class="store-detail-head">
+        {{ mk.monogram(product.name, large=true) }}
+        <div class="store-detail-head__body">
+            <h1 class="store-detail-head__title">{{ product.name }}</h1>
+            {# The README opens with the product's own description. #}
+            {% if not readme %}<p class="store-detail-head__org">{% if product.description %}{{ product.description }}{% elif product.line %}{{ _("A product of the %(line)s line.", line=product.line) }}{% endif %}</p>{% endif %}
+            <div class="store-detail-head__badges"><span class="store-pill">v{{ product.version }}</span></div>
+        </div>
+    </header>
+
+    <div class="store-cols store-cols--sheet">
+        <div class="store-main">
+
+            {# The repository's README, word for word: one text, in one place. #}
+            {% if readme %}
+            <div class="prose store-readme" id="readme">{{ readme }}</div>
+            {% elif repo_url %}
+            <p class="store-about">{{ _("This product has no README yet.") }}</p>
+            {% endif %}
+
+            <section class="store-section" id="features">
+                <h2 class="store-section__title">{{ mk.icon("package") }}{{ _("Features") }}</h2>
+                <div class="store-chipset">
+                    {% for f in product.features %}{{ mk.feature_chip(f.short, external=f.short not in known_shorts) }}{% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <aside class="store-side">
+            <div class="store-meta-card">
+                {% if product.line %}
+                <div class="store-meta-row">
+                    <span class="store-meta-row__label">{{ _("Product line") }}</span>
+                    <span class="store-meta-row__value">{% if product.line_url %}<a href="{{ product.line_url }}">{{ product.line }}</a>{% else %}{{ product.line }}{% endif %}</span>
+                </div>
+                {% endif %}
+                {% if doi %}
+                <div class="store-meta-row">
+                    <span class="store-meta-row__label">{{ _("Model") }}</span>
+                    <span class="store-meta-row__value"><a href="https://doi.org/{{ doi }}" target="_blank" rel="noopener">{{ doi }}</a></span>
+                </div>
+                {% endif %}
+                {% if repo_url %}
+                <div class="store-meta-row">
+                    <span class="store-meta-row__label">{{ _("Repository") }}</span>
+                    <span class="store-meta-row__value"><a href="{{ repo_url }}" target="_blank" rel="noopener">{{ product.name }} {{ mk.icon("external-link", 13) }}</a></span>
+                </div>
+                {% endif %}
+            </div>
+            {% if siblings %}
+            <div class="store-install">
+                <p class="store-install__title">{{ mk.icon("layers") }}{{ _("From the same line") }}</p>
+                <div class="store-chipset">{% for name in siblings %}{{ mk.product_chip(name) }}{% endfor %}</div>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

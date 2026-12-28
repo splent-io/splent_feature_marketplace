@@ -1,0 +1,53 @@
+{% extends "public_base.html" %}
+{% import "marketplace/_macros.html" as mk %}
+
+{% block title %}{{ _("Products") }}{% endblock %}
+
+{% block hero %}
+<section class="store-hero store-hero--slim">
+    <div class="container">
+        <h1 class="store-hero__title">{{ _("Products") }}</h1>
+        <p class="store-hero__subtitle">{{ _("Complete applications, each derived from a product line. Pick one and start it with a few commands.") }}</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if lines | length > 1 %}
+    <div class="store-chiprow">
+        <span class="store-chiprow__label">{{ _("Product line") }}</span>
+        <a class="store-chip {{ 'is-active' if not line }}" href="{{ url_for('marketplace.products') }}">{{ _("All") }}</a>
+        {% for l in lines %}
+        <a class="store-chip {{ 'is-active' if l == line }}" href="{{ url_for('marketplace.products', line=l) }}">{{ l }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if products %}
+    <div class="store-grid">
+        {% for p in products %}
+        <a class="store-card" href="{{ url_for('marketplace.product', name=p.name) }}">
+            <div class="store-card__top">
+                {{ mk.monogram(p.name) }}
+                <div class="store-card__idline">
+                    <span class="store-card__name">{{ p.name }}</span>
+                    <span class="store-card__badges"><span class="store-pill">v{{ p.version }}</span></span>
+                </div>
+            </div>
+            <p class="store-card__desc">{% if p.description %}{{ p.description }}{% elif p.line %}{{ _("A product of the %(line)s line.", line=p.line) }}{% else %}{{ _("No description yet.") }}{% endif %}</p>
+            <div class="store-card__meta">
+                {% if p.line %}<span class="store-meta-item">{{ mk.icon("layers", 14) }}{{ p.line }}</span>{% endif %}
+                <span class="store-meta-item">{{ mk.icon("package", 14) }}{{ ngettext("%(num)d feature", "%(num)d features", p.features | length) }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="store-empty">
+        {{ mk.icon("package", 34) }}
+        <p>{{ _("No products here yet.") }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

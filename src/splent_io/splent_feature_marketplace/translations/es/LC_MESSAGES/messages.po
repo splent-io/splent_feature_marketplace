@@ -778,3 +778,39 @@ msgid ""
 msgstr ""
 "Dar de alta una feature solo envía dónde está su repositorio. Lo que "
 "muestra el catálogo se sigue leyendo de su etiqueta publicada."
+
+msgid "Products"
+msgstr "Productos"
+
+msgid "Product line"
+msgstr "Línea de productos"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "built from this line"
+msgstr "creados a partir de esta línea"
+
+msgid "Products that use it"
+msgstr "Productos que la usan"
+
+msgid "Complete applications, each derived from a product line. Pick one and start it with a few commands."
+msgstr "Aplicaciones completas, cada una derivada de una línea de productos. Elige una y ponla en marcha con unas pocas órdenes."
+
+#, python-format
+msgid "A product of the %(line)s line."
+msgstr "Un producto de la línea %(line)s."
+
+msgid "No products here yet."
+msgstr "Todavía no hay productos."
+
+msgid "This product has no README yet."
+msgstr "Este producto todavía no tiene README."
+
+msgid "From the same line"
+msgstr "De la misma línea"
+
+msgid "product"
+msgid_plural "products"
+msgstr[0] "producto"
+msgstr[1] "productos"

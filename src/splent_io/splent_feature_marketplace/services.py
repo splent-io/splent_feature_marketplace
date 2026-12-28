@@ -25,6 +25,9 @@ import urllib.request
 from urllib.parse import urlparse
 
 from flask import current_app, has_app_context
+from markupsafe import Markup
+
+from splent_framework.markdown import render_markdown
 
 # The CLI's default forge (SPLENT_FORGE_HOST), where features live unless the
 # product names another.
@@ -71,6 +74,10 @@ INSTALL_ENV_FLAGS = {"dev": "--dev", "prod": "--prod"}
 FEATURE_PREFIX = "splent_feature_"
 FRAMEWORK_DISTRIBUTION = "splent-framework"
 
+# The index is remote JSON and a product's name is part of an address here, so
+# only the names the CLI itself accepts are shown.
+PRODUCT_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
+
 # Module-level TTL cache (see module docstring).
 _cache = {"index": None, "fetched_at": 0.0}
 
@@ -112,7 +119,7 @@ class MarketplaceService:
             return False
         return all(
             isinstance(data.get(key) or [], list)
-            for key in ("features", "spls", "collisions")
+            for key in ("features", "spls", "products", "collisions")
         )
 
     @staticmethod
@@ -123,7 +130,7 @@ class MarketplaceService:
         without ``provides``/``requires`` must degrade to an incomplete card,
         never to a 500 in the templates.
         """
-        for key in ("features", "spls", "collisions"):
+        for key in ("features", "spls", "products", "collisions"):
             index[key] = [
                 entry for entry in (index.get(key) or []) if isinstance(entry, dict)
             ]
@@ -362,6 +369,35 @@ class MarketplaceService:
     def spls(self):
         """The SPLs described in the index."""
         return self._load_index().get("spls") or []
+
+    def products(self):
+        """The products of the index that have a usable name."""
+        return [
+            product
+            for product in self._load_index().get("products") or []
+            if isinstance(product, dict) and PRODUCT_NAME.match(_text(product, "name"))
+        ]
+
+    def find_product(self, name):
+        """The product called *name*, or None."""
+        return next((p for p in self.products() if p["name"] == name), None)
+
+    def products_of_line(self, name):
+        """The products derived from the product line *name*."""
+        return [p for p in self.products() if name and product_line(p) == name]
+
+    def products_using(self, feature):
+        """The products that install *feature*, with the version each pins."""
+        repo = feature.get("repo")
+        found = []
+        for product in self.products():
+            for entry in product_features(product):
+                if repo and entry.get("package") == repo:
+                    found.append(
+                        {"name": product["name"], "version": entry.get("version")}
+                    )
+                    break
+        return found
 
     def collisions(self):
         """All provide-collisions detected across the indexed features."""
@@ -794,3 +830,57 @@ def line_rules(model):
         if isinstance(constraint, list) and len(constraint) == 2:
             rules.append({"feature": str(constraint[0]), "needs": str(constraint[1])})
     return rules
+
+
+# ── products ──────────────────────────────────────────────────────────────
+
+
+def _text(entry, key):
+    """The string under *key*, or an empty one."""
+    value = entry.get(key)
+    return value if isinstance(value, str) else ""
+
+
+def product_line(product):
+    """The name of the product line *product* was derived from, or None."""
+    return _text(_dict(product.get("spl")), "name") or None
+
+
+def product_features(product):
+    """The features *product* installs, as the index lists them."""
+    features = product.get("features")
+    return [
+        entry
+        for entry in (features if isinstance(features, list) else [])
+        if isinstance(entry, dict) and _text(entry, "short")
+    ]
+
+
+def product_repository(product):
+    """The https address of the product's repository, or None."""
+    url = _text(_dict(product.get("repository")), "url")
+    return url if re.match(r"^https://[\w.-]+(:\d+)?/[\w./-]+$", url) else None
+
+
+def product_readme(product):
+    """The README of the product's repository as HTML, or None without one.
+
+    It is the only text about running a product: this page shows it and never
+    writes its own. The page already has the title, so the README's is left
+    out, and a relative link leads to the repository.
+    """
+    text = _text(product, "readme").strip()
+    if not text:
+        return None
+    text = re.sub(r"\A# [^\n]*\n+", "", text)
+    html = render_markdown(text, external_links_new_tab=True)
+    repo_url = product_repository(product)
+    if repo_url:
+        html = Markup(
+            re.sub(
+                r'(<a href=")(?![a-z][a-z0-9+.-]*:|[/#])(?:\./)?',
+                lambda match: f"{match.group(1)}{repo_url}/src/HEAD/",
+                str(html),
+            )
+        )
+    return html
