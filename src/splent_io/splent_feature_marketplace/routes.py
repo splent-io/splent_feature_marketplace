@@ -20,10 +20,12 @@ from splent_io.splent_feature_marketplace.services import (
     feature_repository,
     install_command,
     install_flag,
+    line_releases,
     line_rules,
     product_features,
     product_line,
     product_readme,
+    product_release,
     product_repository,
 )
 from splent_framework.services.service_locator import service_proxy
@@ -181,10 +183,29 @@ def spls():
                     else None
                 ),
                 "detail_url": spl_detail_url(spl.get("name")),
+                "release": next((r["version"] for r in line_releases(spl)), None),
                 "products": marketplace_service.products_of_line(spl.get("name")),
             }
         )
     return render_template("marketplace/spls.html", spls=spl_views)
+
+
+@marketplace_bp.route("/marketplace/spls/<name>/releases", methods=["GET"])
+def releases(name):
+    """The releases of a line: what each has, what it changed, who is on it."""
+    if name not in {spl.get("name") for spl in marketplace_service.spls()}:
+        abort(404)
+    return render_template(
+        "marketplace/releases.html",
+        name=name,
+        releases=marketplace_service.releases_of_line(name),
+        behind=[
+            p["name"]
+            for p in marketplace_service.products_of_line(name)
+            if not product_release(p)
+        ],
+        known_shorts=marketplace_service.known_shorts(),
+    )
 
 
 def product_view(product: dict) -> dict:
@@ -198,6 +219,10 @@ def product_view(product: dict) -> dict:
         "line": line,
         # A line that is not published here has no page to lead to.
         "line_url": spl_link(line) if line in known else None,
+        "release": product_release(product),
+        "newest": next(
+            (r["version"] for r in marketplace_service.releases_of_line(line)), None
+        ),
         "features": product_features(product),
     }
 

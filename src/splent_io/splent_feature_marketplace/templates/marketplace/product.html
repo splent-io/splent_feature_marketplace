@@ -42,6 +42,12 @@
                     <span class="store-meta-row__value">{% if product.line_url %}<a href="{{ product.line_url }}">{{ product.line }}</a>{% else %}{{ product.line }}{% endif %}</span>
                 </div>
                 {% endif %}
+                {% if product.release %}
+                <div class="store-meta-row">
+                    <span class="store-meta-row__label">{{ _("Release") }}</span>
+                    <span class="store-meta-row__value">{% if product.newest %}{{ mk.release_link(product.line, product.release) }}{% else %}{{ product.release }}{% endif %}{% if product.newest and product.newest != product.release %}, {{ _("the newest is %(version)s", version=product.newest) }}{% endif %}</span>
+                </div>
+                {% endif %}
                 {% if doi %}
                 <div class="store-meta-row">
                     <span class="store-meta-row__label">{{ _("Model") }}</span>

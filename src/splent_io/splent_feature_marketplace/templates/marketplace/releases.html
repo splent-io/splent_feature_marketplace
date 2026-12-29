@@ -1,0 +1,122 @@
+{% extends "public_base.html" %}
+{% import "marketplace/_macros.html" as mk %}
+
+{% block title %}{{ _("Releases of %(name)s", name=name) }}{% endblock %}
+
+{% block head %}
+<style>
+    .mkrel { padding-block: 2.5rem 4rem; }
+    .mkrel__body { max-width: 52rem; }
+    .mkrel__item + .mkrel__item { margin-top: 3.5rem; padding-top: 3.5rem; border-top: 1px solid var(--brand-border, rgba(128,128,128,.25)); }
+    .mkrel__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; margin-bottom: 1.5rem; }
+    .mkrel__version { font-size: 1.75rem; line-height: 1.2; margin: 0; font-variant-numeric: tabular-nums; }
+    .mkrel__when { color: var(--brand-muted, inherit); }
+    .mkrel__part { margin-top: 1.75rem; }
+    .mkrel__label { font-size: 1rem; font-weight: 600; margin: 0 0 .75rem; }
+    .mkrel__moves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: .75rem 4rem; }
+    .mkrel__move { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+    .mkrel__move span { white-space: nowrap; color: var(--brand-muted, inherit); }
+    .mkrel .store-fold { margin-top: 1.75rem; }
+</style>
+{% endblock %}
+
+{% block hero %}
+<section class="store-hero store-hero--slim">
+    <div class="container">
+        <h1 class="store-hero__title">{{ _("Releases of %(name)s", name=name) }}</h1>
+        <p class="store-hero__subtitle">{{ _("A release is a version of every feature of the line, tested together. A product follows one and moves to the next in one step.") }}</p>
+    </div>
+</section>
+{% endblock %}
+
+{% macro chips(names) -%}
+<div class="store-chipset">{% for short in names %}{{ mk.feature_chip(short, external=short not in known_shorts) }}{% endfor %}</div>
+{%- endmacro %}
+
+{% block content %}
+<div class="container mkrel">
+    <div class="mkrel__body">
+    {% for release in releases %}
+    <article class="mkrel__item" id="release-{{ release.version }}">
+        <header class="mkrel__head">
+            <h2 class="mkrel__version">{{ release.version }}</h2>
+            {% if loop.first %}<span class="store-pill">{{ _("Newest") }}</span>{% endif %}
+            {% if release.date %}<time class="mkrel__when" datetime="{{ release.date }}">{{ release.date }}</time>{% endif %}
+            {% if release.framework %}<span class="mkrel__when">splent_framework {{ release.framework }}</span>{% endif %}
+        </header>
+
+        {% if loop.first %}
+        <div class="store-terminal">
+            <span class="store-terminal__prompt" aria-hidden="true">$</span>
+            <code>splent product:upgrade {{ name }}</code>
+        </div>
+        {% endif %}
+
+        {% if release.first %}
+        <p>{{ _("The first release of the line.") }}</p>
+        {% elif not (release.added or release.upgrades or release.removed) %}
+        <p>{{ _("The same features, on another framework or model.") }}</p>
+        {% endif %}
+
+        {% if release.added %}
+        <section class="mkrel__part">
+            <h3 class="mkrel__label">{{ _("New in the line") }}</h3>
+            {{ chips(release.added) }}
+        </section>
+        {% endif %}
+
+        {% if release.upgrades %}
+        <section class="mkrel__part">
+            <h3 class="mkrel__label">{{ _("Upgraded") }}</h3>
+            <ul class="mkrel__moves">
+                {% for u in release.upgrades %}
+                <li class="mkrel__move">{% if u.short in known_shorts %}<a href="{{ url_for('marketplace.detail', short=u.short) }}">{{ u.short }}</a>{% else %}{{ u.short }}{% endif %}<span>{{ u.from }} &rarr; {{ u.to }}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        {% if release.removed %}
+        <section class="mkrel__part">
+            <h3 class="mkrel__label">{{ _("No longer in the line") }}</h3>
+            {{ chips(release.removed) }}
+        </section>
+        {% endif %}
+
+        {% if release.products %}
+        <section class="mkrel__part">
+            <h3 class="mkrel__label">{{ _("Products on this release") }}</h3>
+            <div class="store-chipset">{% for p in release.products %}{{ mk.product_chip(p) }}{% endfor %}</div>
+        </section>
+        {% endif %}
+
+        <details class="store-fold">
+            <summary class="store-fold__summary">
+                {{ mk.icon("package") }}
+                <span class="store-fold__label">{{ _("Every feature and its version") }}</span>
+                <span class="store-fold__count">{{ release.features | length }}</span>
+                {{ mk.icon("chevron-down") }}
+            </summary>
+            <ul class="store-fold__body mkrel__moves">
+                {% for f in release.features %}
+                <li class="mkrel__move">{% if f.short in known_shorts %}<a href="{{ url_for('marketplace.detail', short=f.short) }}">{{ f.short }}</a>{% else %}{{ f.short }}{% endif %}<span>{{ f.version }}</span></li>
+                {% endfor %}
+            </ul>
+        </details>
+    </article>
+    {% else %}
+    <div class="store-empty">
+        {{ mk.icon("tag", 34) }}
+        <p>{{ _("This line has no releases yet.") }}</p>
+    </div>
+    {% endfor %}
+
+    {% if releases and behind %}
+    <section class="mkrel__item">
+        <h2 class="mkrel__label">{{ _("Products of the line that follow no release yet") }}</h2>
+        <div class="store-chipset">{% for p in behind %}{{ mk.product_chip(p) }}{% endfor %}</div>
+    </section>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

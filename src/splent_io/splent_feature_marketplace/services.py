@@ -401,6 +401,18 @@ class MarketplaceService:
         """The products derived from the product line *name*."""
         return [p for p in self.products() if name and product_line(p) == name]
 
+    def releases_of_line(self, name):
+        """The releases of the product line *name*, the newest first, each
+        with the products that follow it."""
+        line = next((s for s in self.spls() if s.get("name") == name), None)
+        followers = {}
+        for product in self.products_of_line(name):
+            followers.setdefault(product_release(product), []).append(product["name"])
+        return [
+            {**release, "products": followers.get(release["version"], [])}
+            for release in line_releases(line)
+        ]
+
     def products_using(self, feature):
         """The products that install *feature*, with the version each pins."""
         repo = feature.get("repo")
@@ -859,6 +871,43 @@ def _text(entry, key):
 def product_line(product):
     """The name of the product line *product* was derived from, or None."""
     return _text(_dict(product.get("spl")), "name") or None
+
+
+def product_release(product):
+    """The release of its line *product* follows, or None."""
+    return _text(_dict(product.get("spl")), "release") or None
+
+
+def line_releases(line):
+    """The releases of a line's index entry, the newest first.
+
+    An index from before lines had releases has none.
+    """
+    releases = _dict(line).get("releases")
+    found = []
+    for entry in releases if isinstance(releases, list) else []:
+        entry = _dict(entry)
+        version = _text(entry, "version")
+        if not version:
+            continue
+        changes = _dict(entry.get("changes"))
+        found.append(
+            {
+                "version": version,
+                "date": _text(entry, "date"),
+                "framework": _text(entry, "framework"),
+                "features": product_features(entry),
+                "first": not changes,
+                "added": _strings(changes.get("added")),
+                "removed": _strings(changes.get("removed")),
+                "upgrades": [
+                    {k: _text(u, k) for k in ("short", "from", "to")}
+                    for u in changes.get("upgrades") or []
+                    if isinstance(u, dict) and _text(u, "short")
+                ],
+            }
+        )
+    return found
 
 
 def product_features(product):

@@ -814,3 +814,51 @@ msgid "product"
 msgid_plural "products"
 msgstr[0] "producto"
 msgstr[1] "productos"
+
+#, python-format
+msgid "Releases of %(name)s"
+msgstr "Versiones de %(name)s"
+
+msgid "A release is a version of every feature of the line, tested together. A product follows one and moves to the next in one step."
+msgstr "Cada versión reúne una versión de todas las features de la línea, probadas juntas. Un producto sigue una y pasa a la siguiente en un solo paso."
+
+msgid "Newest"
+msgstr "La más reciente"
+
+msgid "The first release of the line."
+msgstr "La primera versión de la línea."
+
+msgid "The same features, on another framework or model."
+msgstr "Las mismas features, con otro framework u otro modelo."
+
+msgid "New in the line"
+msgstr "Nuevas en la línea"
+
+msgid "Upgraded"
+msgstr "Actualizadas"
+
+msgid "No longer in the line"
+msgstr "Ya no están en la línea"
+
+msgid "Products on this release"
+msgstr "Productos en esta versión"
+
+msgid "Every feature and its version"
+msgstr "Todas las features y su versión"
+
+msgid "This line has no releases yet."
+msgstr "Esta línea todavía no tiene versiones."
+
+msgid "Products of the line that follow no release yet"
+msgstr "Productos de la línea que aún no siguen ninguna versión"
+
+msgid "Release"
+msgstr "Versión de la línea"
+
+#, python-format
+msgid "Release %(version)s"
+msgstr "Versión %(version)s"
+
+#, python-format
+msgid "the newest is %(version)s"
+msgstr "la más reciente es la %(version)s"

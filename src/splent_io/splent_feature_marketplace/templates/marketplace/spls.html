@@ -26,6 +26,11 @@
                         {% if spl.description %}<p class="store-spl-row__desc">{{ spl.description }}</p>{% endif %}
                     </div>
                 </div>
+                {% if spl.release %}
+                <a class="btn btn-secondary store-spl-row__cta" href="{{ url_for('marketplace.releases', name=spl.name) }}">
+                    {{ mk.icon("tag") }}{{ _("Release %(version)s", version=spl.release) }}
+                </a>
+                {% endif %}
                 {% if spl.configure_url %}
                 <a class="btn btn-primary store-spl-row__cta" href="{{ spl.configure_url }}">
                     {{ mk.icon("sliders") }}{{ _("Configure this line") }}
