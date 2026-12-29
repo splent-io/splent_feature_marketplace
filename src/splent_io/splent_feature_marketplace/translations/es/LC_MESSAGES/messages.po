@@ -862,3 +862,7 @@ msgstr "Versión %(version)s"
 #, python-format
 msgid "the newest is %(version)s"
 msgstr "la más reciente es la %(version)s"
+
+#, python-format
+msgid "since %(version)s"
+msgstr "desde la %(version)s"

@@ -99,7 +99,7 @@
             </summary>
             <ul class="store-fold__body mkrel__moves">
                 {% for f in release.features %}
-                <li class="mkrel__move">{% if f.short in known_shorts %}<a href="{{ url_for('marketplace.detail', short=f.short) }}">{{ f.short }}</a>{% else %}{{ f.short }}{% endif %}<span>{{ f.version }}</span></li>
+                <li class="mkrel__move">{% if f.short in known_shorts %}<a href="{{ url_for('marketplace.detail', short=f.short) }}">{{ f.short }}</a>{% else %}{{ f.short }}{% endif %}<span>{{ f.version }}{% if f.since %}, {{ _("since %(version)s", version=f.since) }}{% endif %}</span></li>
                 {% endfor %}
             </ul>
         </details>

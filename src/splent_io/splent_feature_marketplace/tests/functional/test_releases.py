@@ -26,7 +26,10 @@ def released(stub_index):
             "version": "1.1.0",
             "date": "2026-12-29",
             "framework": "1.47.0",
-            "features": [_feature("auth", "v1.0.1"), _feature("unlisted", "v0.1.0")],
+            "features": [
+                {**_feature("auth", "v1.0.1"), "since": "1.1.0"},
+                _feature("unlisted", "v0.1.0"),
+            ],
             "changes": {
                 "bump": "minor",
                 "added": ["unlisted"],
@@ -63,6 +66,7 @@ def test_each_release_says_what_changed_and_who_is_on_it(test_client, released):
     assert "1.1.0 Newest 2026-12-29" in text
     assert "auth v1.0.0 → v1.0.1" in text
     assert "No longer in the line events" in text
+    assert "auth v1.0.1, since 1.1.0" in text
     assert "splent product:upgrade cms_spl" in text
     assert "/marketplace/products/ahead" in newest
     assert "/marketplace/products/late" not in newest
