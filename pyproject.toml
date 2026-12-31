@@ -30,7 +30,7 @@ description = "Public SPLENT marketplace catalog. Browse features, their contrac
 archetype = "light"
 
 [tool.splent.contract.provides]
-routes     = ["/", "/marketplace", "/marketplace/<path:short>", "/marketplace/products", "/marketplace/products/<name>", "/marketplace/publish", "/marketplace/spls", "/marketplace/spls/<name>/releases"]
+routes     = ["/", "/features", "/features/<path:short>", "/marketplace", "/marketplace/<path:page>", "/products", "/products/<name>", "/publish", "/spls", "/spls/<name>/releases"]
 blueprints = ["marketplace_bp"]
 models     = []
 commands   = []

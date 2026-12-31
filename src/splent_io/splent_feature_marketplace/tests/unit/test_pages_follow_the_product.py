@@ -70,15 +70,15 @@ def _spls(env, detail_url):
 
 
 def test_a_line_name_links_to_its_page_when_the_registry_has_one(env):
-    page = _spls(env, "/marketplace/spls/cms_spl")
+    page = _spls(env, "/spls/cms_spl")
 
-    assert '<a href="/marketplace/spls/cms_spl">cms_spl</a>' in page
+    assert '<a href="/spls/cms_spl">cms_spl</a>' in page
 
 
 def test_a_line_name_is_plain_text_without_a_registry(env):
     page = _spls(env, None)
 
-    assert 'href="/marketplace/spls/cms_spl"' not in page
+    assert 'href="/spls/cms_spl"' not in page
     assert "cms_spl" in page
 
 
@@ -87,12 +87,12 @@ def test_the_detail_link_exists_only_when_the_registry_is_installed():
     with app.test_request_context():
         assert routes.spl_detail_url("cms_spl") is None
     app.add_url_rule(
-        "/marketplace/spls/<name>",
+        "/spls/<name>",
         endpoint="spl_registry.detail",
         view_func=lambda **_: "",
     )
     with app.test_request_context():
-        assert routes.spl_detail_url("cms_spl") == "/marketplace/spls/cms_spl"
+        assert routes.spl_detail_url("cms_spl") == "/spls/cms_spl"
 
 
 def test_the_install_command_keeps_each_argument_whole(env):

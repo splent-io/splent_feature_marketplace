@@ -34,7 +34,7 @@ def deep_trail(test_app, test_client):
 @pytest.fixture
 def self_named(stub_index):
     """A feature called like the section it lives in: the marketplace
-    feature's own sheet is /marketplace/marketplace."""
+    feature's own sheet is /features/marketplace."""
     feature = copy.deepcopy(stub_index["features"][0])
     feature.update(
         id="splent-io/splent_feature_marketplace",
@@ -74,10 +74,10 @@ def _trail(page):
 @pytest.mark.parametrize(
     "path, name",
     [
-        ("/marketplace", "Marketplace"),
-        ("/marketplace/spls", "Product lines"),
-        ("/marketplace/publish", "Publish your feature"),
-        ("/marketplace/events", "events"),
+        ("/features", "Marketplace"),
+        ("/spls", "Product lines"),
+        ("/publish", "Publish your feature"),
+        ("/features/events", "events"),
     ],
 )
 def test_every_page_is_titled_page_then_site(test_client, stub_index, path, name):
@@ -90,25 +90,27 @@ def test_every_page_is_titled_page_then_site(test_client, stub_index, path, name
 def test_a_feature_page_has_one_trail_naming_its_section(
     test_client, stub_index, deep_trail
 ):
-    page = _page(test_client, "/marketplace/events")
+    page = _page(test_client, "/features/events")
 
     assert "store-crumbs" not in page
     assert page.count('class="block block-breadcrumb"') == 1
-    assert _trail(page) == [("Marketplace", "/marketplace"), ("events", None)]
+    assert _trail(page) == [("Marketplace", "/features"), ("events", None)]
 
 
-def test_product_lines_trail_has_no_site_suffix(test_client, stub_index, deep_trail):
-    trail = _trail(_page(test_client, "/marketplace/spls"))
+def test_the_releases_of_a_line_lead_back_to_the_lines(
+    test_client, stub_index, deep_trail
+):
+    trail = _trail(_page(test_client, "/spls/cms_spl/releases"))
 
-    assert trail == [("Marketplace", "/marketplace"), ("Product lines", None)]
+    assert trail[0] == ("Product lines", "/spls")
 
 
 def test_a_feature_named_like_the_section_keeps_the_way_back(
     test_client, self_named, deep_trail
 ):
-    """/marketplace/marketplace read 'Home > Marketplace' with no link, as if
+    """/features/marketplace read 'Home > Marketplace' with no link, as if
     the reader were on the list itself."""
-    page = _page(test_client, "/marketplace/marketplace")
+    page = _page(test_client, "/features/marketplace")
 
-    assert _trail(page) == [("Marketplace", "/marketplace"), ("marketplace", None)]
+    assert _trail(page) == [("Marketplace", "/features"), ("marketplace", None)]
     assert _title(page) == f"marketplace{SEP}{_site(page)}"

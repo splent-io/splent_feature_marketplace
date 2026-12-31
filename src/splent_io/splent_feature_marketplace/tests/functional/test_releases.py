@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-PAGE = "/marketplace/spls/cms_spl/releases"
+PAGE = "/spls/cms_spl/releases"
 
 
 def _feature(short, version):
@@ -68,42 +68,42 @@ def test_each_release_says_what_changed_and_who_is_on_it(test_client, released):
     assert "No longer in the line events" in text
     assert "auth v1.0.1, since 1.1.0" in text
     assert "splent product:upgrade cms_spl" in text
-    assert "/marketplace/products/ahead" in newest
-    assert "/marketplace/products/late" not in newest
+    assert "/products/ahead" in newest
+    assert "/products/late" not in newest
     assert "The first release of the line." in _text(first)
-    assert "/marketplace/products/late" in first
+    assert "/products/late" in first
     after = page.split("</article>")[-1]
-    assert "/marketplace/products/loose" in after
+    assert "/products/loose" in after
 
 
 def test_a_feature_out_of_the_catalog_has_no_link(test_client, released):
     page = test_client.get(PAGE).get_data(as_text=True)
-    assert 'href="/marketplace/unlisted"' not in page
+    assert 'href="/features/unlisted"' not in page
 
 
 def test_the_lines_page_leads_to_the_releases(test_client, released):
-    page = test_client.get("/marketplace/spls").get_data(as_text=True)
+    page = test_client.get("/spls").get_data(as_text=True)
     assert f'href="{PAGE}"' in page
     assert "Release 1.1.0" in page
 
 
 def test_a_product_says_the_release_it_follows(test_client, released):
-    late = test_client.get("/marketplace/products/late").get_data(as_text=True)
+    late = test_client.get("/products/late").get_data(as_text=True)
     assert f'href="{PAGE}#release-1.0.0"' in late
     assert "the newest is 1.1.0" in late
-    ahead = test_client.get("/marketplace/products/ahead").get_data(as_text=True)
+    ahead = test_client.get("/products/ahead").get_data(as_text=True)
     assert "the newest is" not in ahead
 
 
 def test_an_index_without_releases_changes_nothing(test_client, stub_index):
-    assert PAGE not in test_client.get("/marketplace/spls").get_data(as_text=True)
+    assert PAGE not in test_client.get("/spls").get_data(as_text=True)
     page = test_client.get(PAGE)
     assert page.status_code == 200
     assert "This line has no releases yet." in page.get_data(as_text=True)
 
 
 def test_an_unknown_line_is_a_404(test_client, stub_index):
-    assert test_client.get("/marketplace/spls/nope/releases").status_code == 404
+    assert test_client.get("/spls/nope/releases").status_code == 404
 
 
 @pytest.mark.parametrize("releases", ["x", [None, {}, {"version": 3}], {"a": 1}])

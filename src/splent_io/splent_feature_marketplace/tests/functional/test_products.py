@@ -55,21 +55,21 @@ def _text(response):
 
 
 def test_the_list_shows_each_product_and_its_line(test_client, products):
-    page = test_client.get("/marketplace/products").get_data(as_text=True)
-    assert 'href="/marketplace/products/campus_site"' in page
-    assert 'href="/marketplace/products/bare_app"' in page
+    page = test_client.get("/products").get_data(as_text=True)
+    assert 'href="/products/campus_site"' in page
+    assert 'href="/products/bare_app"' in page
     assert "cms_spl" in page
 
 
 def test_the_list_can_be_limited_to_a_line(test_client, products):
-    page = test_client.get("/marketplace/products?line=cms_spl").get_data(as_text=True)
+    page = test_client.get("/products?line=cms_spl").get_data(as_text=True)
     assert "campus_site" in page
     assert "bare_app" not in page
 
 
 def test_the_page_is_the_readme_of_the_repository(test_client, products):
-    page = test_client.get("/marketplace/products/campus_site").get_data(as_text=True)
-    text = _text(test_client.get("/marketplace/products/campus_site"))
+    page = test_client.get("/products/campus_site").get_data(as_text=True)
+    text = _text(test_client.get("/products/campus_site"))
     assert "Try it on your computer" in text
     assert "splent product:select campus_site" in text
     # The title is the page's own, so it is not said twice.
@@ -82,47 +82,47 @@ def test_the_page_is_the_readme_of_the_repository(test_client, products):
 
 def test_a_link_of_a_repository_on_github_leads_to_its_file(test_client, products):
     products[0]["repository"]["url"] = "https://github.com/acme/campus_site"
-    page = test_client.get("/marketplace/products/campus_site").get_data(as_text=True)
+    page = test_client.get("/products/campus_site").get_data(as_text=True)
     assert (
         'href="https://github.com/acme/campus_site/blob/HEAD/deploy/README.md"' in page
     )
 
 
 def test_the_readme_cannot_run_a_script(test_client, products):
-    page = test_client.get("/marketplace/products/campus_site").get_data(as_text=True)
+    page = test_client.get("/products/campus_site").get_data(as_text=True)
     assert "alert(1)</script>" not in page
 
 
 def test_the_line_and_its_products_lead_to_each_other(test_client, products):
-    product = test_client.get("/marketplace/products/campus_site")
+    product = test_client.get("/products/campus_site")
     assert "spls" in re.search(
         r'<a href="([^"]+)">cms_spl</a>', product.get_data(as_text=True)
     ).group(1)
-    lines = test_client.get("/marketplace/spls").get_data(as_text=True)
-    assert 'href="/marketplace/products/campus_site"' in lines
+    lines = test_client.get("/spls").get_data(as_text=True)
+    assert 'href="/products/campus_site"' in lines
 
 
 def test_a_feature_names_the_products_that_use_it(test_client, products):
-    page = test_client.get("/marketplace/events").get_data(as_text=True)
-    assert 'href="/marketplace/products/campus_site"' in page
-    page = test_client.get("/marketplace/mail").get_data(as_text=True)
-    assert "/marketplace/products/campus_site" not in page
+    page = test_client.get("/features/events").get_data(as_text=True)
+    assert 'href="/products/campus_site"' in page
+    page = test_client.get("/features/mail").get_data(as_text=True)
+    assert "/products/campus_site" not in page
 
 
 def test_a_product_with_nothing_declared_still_has_a_page(test_client, products):
-    page = _text(test_client.get("/marketplace/products/bare_app"))
+    page = _text(test_client.get("/products/bare_app"))
     assert "bare_app" in page
     assert "campus_site" not in page
 
 
 def test_an_unknown_product_is_not_found(test_client, products):
-    assert test_client.get("/marketplace/products/nope").status_code == 404
+    assert test_client.get("/products/nope").status_code == 404
 
 
 def test_an_index_without_products_shows_an_empty_list(test_client, stub_index):
-    assert "No products here yet." in _text(test_client.get("/marketplace/products"))
+    assert "No products here yet." in _text(test_client.get("/products"))
 
 
 def test_a_product_with_an_impossible_name_is_left_out(test_client, products):
     products[0]["name"] = "../x"
-    assert "../x" not in _text(test_client.get("/marketplace/products"))
+    assert "../x" not in _text(test_client.get("/products"))

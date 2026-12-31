@@ -101,7 +101,7 @@ def account_url() -> str | None:
     return None
 
 
-@marketplace_bp.route("/marketplace", methods=["GET"])
+@marketplace_bp.route("/features", methods=["GET"])
 def index():
     """Public catalog: feature grid with free-text search and filters."""
     query = (request.args.get("q") or "").strip()
@@ -127,7 +127,7 @@ def index():
     )
 
 
-@marketplace_bp.route("/marketplace/spls", methods=["GET"])
+@marketplace_bp.route("/spls", methods=["GET"])
 def spls():
     """The SPLs of the index, with their mandatory/optional/alternative features."""
     # An SPL model may reference features that are not published in the index
@@ -190,7 +190,7 @@ def spls():
     return render_template("marketplace/spls.html", spls=spl_views)
 
 
-@marketplace_bp.route("/marketplace/spls/<name>/releases", methods=["GET"])
+@marketplace_bp.route("/spls/<name>/releases", methods=["GET"])
 def releases(name):
     """The releases of a line: what each has, what it changed, who is on it."""
     if name not in {spl.get("name") for spl in marketplace_service.spls()}:
@@ -227,7 +227,7 @@ def product_view(product: dict) -> dict:
     }
 
 
-@marketplace_bp.route("/marketplace/products", methods=["GET"])
+@marketplace_bp.route("/products", methods=["GET"])
 def products():
     """The products built with SPLENT, by the line each comes from."""
     line = (request.args.get("line") or "").strip() or None
@@ -240,7 +240,7 @@ def products():
     )
 
 
-@marketplace_bp.route("/marketplace/products/<name>", methods=["GET"])
+@marketplace_bp.route("/products/<name>", methods=["GET"])
 def product(name):
     """One product: its README, its line and its features."""
     entry = marketplace_service.find_product(name)
@@ -262,14 +262,10 @@ def product(name):
     )
 
 
-@marketplace_bp.route("/marketplace/publish", methods=["GET"])
+@marketplace_bp.route("/publish", methods=["GET"])
 def publish():
     """How third parties publish: sign in once, then release. The release
-    lists the feature here and the next index build reads it.
-
-    Static rules outrank converter rules in werkzeug, so this never falls
-    through to detail(<short>) even though both share the prefix.
-    """
+    lists the feature here and the next index build reads it."""
     return render_template(
         "marketplace/publish.html",
         account_url=account_url(),
@@ -288,7 +284,7 @@ def repo_url_for(feature: dict) -> str:
     return f"https://{host}/{feature.get('org')}/{feature.get('repo')}"
 
 
-@marketplace_bp.route("/marketplace/<path:short>", methods=["GET"])
+@marketplace_bp.route("/features/<path:short>", methods=["GET"])
 def detail(short):
     """Full feature sheet: contract, dependencies, install command."""
     feature = marketplace_service.find(short)
@@ -336,6 +332,22 @@ def detail(short):
         collisions=marketplace_service.collisions_for(feature.get("short")),
         products=marketplace_service.products_using(feature),
     )
+
+
+# What had a section of its own under /marketplace. The rest were features.
+MOVED = ("spls", "products", "publish")
+
+
+@marketplace_bp.route("/marketplace", methods=["GET"])
+@marketplace_bp.route("/marketplace/<path:page>", methods=["GET"])
+def moved(page=""):
+    """The addresses from when every page was under /marketplace."""
+    if page.split("/")[0] in MOVED:
+        address = f"/{page}"
+    else:
+        address = url_for("marketplace.detail", short=page) if page else "/features"
+    query = request.query_string.decode()
+    return redirect(address + (f"?{query}" if query else ""), code=301)
 
 
 @marketplace_bp.route("/")

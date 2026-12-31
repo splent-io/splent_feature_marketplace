@@ -12,24 +12,24 @@ def init_feature(app):
     # Public storefront navigation: composed per-derivation by the theme from
     # the installed features (see splent_framework.nav.nav_registry).
     register_nav_item(
-        key="marketplace", label="Marketplace", href="/marketplace", order=10
+        key="marketplace", label="Marketplace", href="/features", order=10
     )
     register_nav_item(
         key="marketplace_spls",
         label="Product lines",
-        href="/marketplace/spls",
+        href="/spls",
         order=20,
     )
     register_nav_item(
         key="marketplace_products",
         label="Products",
-        href="/marketplace/products",
+        href="/products",
         order=22,
     )
     register_nav_item(
         key="marketplace_publish",
         label="Publish",
-        href="/marketplace/publish",
+        href="/publish",
         order=30,
     )
 
