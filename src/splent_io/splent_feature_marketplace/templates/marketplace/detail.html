@@ -109,9 +109,14 @@
             {% if products %}
             <section class="store-section" id="products">
                 <h2 class="store-section__title">{{ mk.icon("package") }}{{ _("Products that use it") }}</h2>
-                <div class="store-chipset">
-                    {% for p in products %}{{ mk.product_chip(p.name, p.version) }}{% endfor %}
-                </div>
+                <ul class="store-lines">
+                    {% for version, names in products %}
+                    <li class="store-lines__item">
+                        <span class="store-lines__name">{{ _("With %(feature)s %(version)s", feature=feature.short, version=version) }}</span>
+                        {% for name in names %}{{ mk.product_chip(name) }}{% endfor %}
+                    </li>
+                    {% endfor %}
+                </ul>
             </section>
             {% endif %}
 

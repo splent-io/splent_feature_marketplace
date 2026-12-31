@@ -794,6 +794,10 @@ msgstr "creados a partir de esta línea"
 msgid "Products that use it"
 msgstr "Productos que la usan"
 
+#, python-format
+msgid "With %(feature)s %(version)s"
+msgstr "Con %(feature)s %(version)s"
+
 msgid "Complete applications, each derived from a product line. Pick one and start it with a few commands."
 msgstr "Aplicaciones completas, cada una derivada de una línea de productos. Elige una y ponla en marcha con unas pocas órdenes."
 

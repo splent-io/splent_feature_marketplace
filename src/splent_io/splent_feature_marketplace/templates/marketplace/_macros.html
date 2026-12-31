@@ -73,14 +73,14 @@
 <span class="store-cmd">{% for arg in text.split() %}<span class="store-cmd__arg">{% if "/" in arg and not arg.endswith("/") %}{% set head = arg.rsplit("/", 1)[0] ~ "/" %}<span class="store-cmd__part">{{ head }}</span><span class="store-cmd__part">{{ arg[head | length:] }}</span>{% else %}{{ arg }}{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</span>
 {%- endmacro %}
 
-{# A product's name, leading to its page. #}
 {# A release, on the page that says what it has. #}
 {% macro release_link(line, version) -%}
 <a href="{{ url_for('marketplace.releases', name=line) }}#release-{{ version }}">{{ version }}</a>
 {%- endmacro %}
 
-{% macro product_chip(name, version=none) -%}
-<a class="store-chip-link" href="{{ url_for('marketplace.product', name=name) }}">{{ name }}{% if version %} <span class="store-chip-link__ext">{{ version }}</span>{% endif %}</a>
+{# A product's name, leading to its page. #}
+{% macro product_chip(name) -%}
+<a class="store-chip-link" href="{{ url_for('marketplace.product', name=name) }}">{{ name }}</a>
 {%- endmacro %}
 
 {# The choices of a feature's own model and, under each, the ones it opens. #}

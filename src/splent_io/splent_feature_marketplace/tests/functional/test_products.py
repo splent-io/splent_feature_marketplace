@@ -1,5 +1,6 @@
 """The products: a list, a page with how to start each, and their product line."""
 
+import copy
 import html as html_lib
 import re
 
@@ -126,3 +127,17 @@ def test_an_index_without_products_shows_an_empty_list(test_client, stub_index):
 def test_a_product_with_an_impossible_name_is_left_out(test_client, products):
     products[0]["name"] = "../x"
     assert "../x" not in _text(test_client.get("/products"))
+
+
+def test_the_products_are_under_the_version_of_the_feature_they_have(
+    test_client, products
+):
+    other = copy.deepcopy(products[0])
+    other["name"] = "ahead_site"
+    other["features"][1]["version"] = "v1.10.0"
+    products.append(other)
+
+    page = _text(test_client.get("/features/events"))
+
+    newest, older = page.index("With events 1.10.0"), page.index("With events 1.1.0")
+    assert newest < page.index("ahead_site") < older < page.index("campus_site")

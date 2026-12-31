@@ -416,17 +416,17 @@ class MarketplaceService:
         ]
 
     def products_using(self, feature):
-        """The products that install *feature*, with the version each pins."""
+        """The products that install *feature*, by the version of it they
+        have, the newest first: ``[("1.9.0", ["shop"]), ("1.7.2", ["wiki"])]``."""
         repo = feature.get("repo")
-        found = []
+        found = {}
         for product in self.products():
             for entry in product_features(product):
                 if repo and entry.get("package") == repo:
-                    found.append(
-                        {"name": product["name"], "version": entry.get("version")}
-                    )
+                    version = str(entry.get("version") or "").removeprefix("v")
+                    found.setdefault(version, []).append(product["name"])
                     break
-        return found
+        return sorted(found.items(), key=_newest_first, reverse=True)
 
     def collisions(self):
         """All provide-collisions detected across the indexed features."""
@@ -915,6 +915,11 @@ def line_releases(line):
             }
         )
     return found
+
+
+def _newest_first(item):
+    """The order of (version, products), by the numbers of the version."""
+    return [int(number) for number in re.findall(r"\d+", item[0])]
 
 
 def product_features(product):
