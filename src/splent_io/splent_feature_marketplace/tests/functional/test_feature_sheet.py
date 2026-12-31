@@ -328,3 +328,26 @@ def test_a_feature_without_variables_has_no_configuration_section(
     html = _html(test_client.get("/marketplace/theme"))
     assert _section(html, "configuration") is None
     assert _section(html, "commands") is None
+
+
+def test_the_model_a_feature_publishes_is_drawn(test_client, stub_index):
+    events = next(f for f in stub_index["features"] if f["short"] == "events")
+    page = _html(test_client.get("/marketplace/events"))
+    assert _section(page, "model") is None
+    events["uvl"] = (
+        "features\n\tevents\n\t\tmandatory\n\t\t\tevents_view {param 'EVENTS_VIEW'}\n"
+        "\t\t\t\talternative\n\t\t\t\t\tevents_list {value 'list'}\n"
+        "\t\t\t\t\tevents_grid {value 'grid'}\n"
+    )
+    events["schema"] = {"EVENTS_VIEW": {"type": "enum", "default": "grid"}}
+    drawn = _section(_html(test_client.get("/marketplace/events")), "model")
+    assert "view EVENTS_VIEW" in _text(drawn)
+    assert re.findall(r'is-default"[^>]*>(\w+)<', drawn) == ["grid"]
+
+
+def test_a_setting_is_described_by_its_schema(test_client, stub_index):
+    events = next(f for f in stub_index["features"] if f["short"] == "events")
+    events["config"] = [{"key": "EVENTS_VIEW", "default": "grid", "help": ""}]
+    events["schema"] = {"EVENTS_VIEW": {"help": "How they are shown."}}
+    page = _html(test_client.get("/marketplace/events"))
+    assert "How they are shown." in _section(page, "configuration")

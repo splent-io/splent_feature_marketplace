@@ -82,3 +82,26 @@
 {% macro product_chip(name, version=none) -%}
 <a class="store-chip-link" href="{{ url_for('marketplace.product', name=name) }}">{{ name }}{% if version %} <span class="store-chip-link__ext">{{ version }}</span>{% endif %}</a>
 {%- endmacro %}
+
+{# The choices of a feature's own model and, under each, the ones it opens. #}
+{% macro model_choices(choices) -%}
+<ul class="store-model__list">
+    {% for choice in choices %}
+    <li class="store-model__node">
+        <div class="store-model__head">
+            <i class="store-model__dot{% if choice.always %} store-model__dot--always{% endif %}" title="{{ _('Always chosen') if choice.always else _('Can be left out') }}"></i>
+            <strong class="store-model__name">{{ choice.name }}</strong>
+            {% if choice.setting %}<code class="store-code">{{ choice.setting }}</code>{% endif %}
+        </div>
+        {% if choice.help %}<p class="store-model__help">{{ choice.help }}</p>{% endif %}
+        {% if choice["values"] or choice.kind %}
+        <p class="store-model__values">
+            <span class="store-model__how">{% if choice.kind == "size" %}{{ _("a size") }}{% elif choice.kind == "number" %}{{ _("a number") }}{% elif choice.kind %}{{ _("a text") }}{% else %}{{ _("any of") if choice.many else _("one of") }}{% endif %}</span>
+            {% for option in choice["values"] %}<span class="store-model__value{% if option.default %} is-default{% endif %}"{% if option.default %} title="{{ _('Default') }}"{% endif %}>{{ option.value }}</span>{% endfor %}
+        </p>
+        {% endif %}
+        {% if choice.choices %}{{ model_choices(choice.choices) }}{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{%- endmacro %}

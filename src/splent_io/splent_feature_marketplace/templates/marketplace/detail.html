@@ -25,6 +25,7 @@
                 {% if feature.category %}<span class="store-badge">{{ feature.category }}</span>{% endif %}
                 {% if install_env == "dev" %}<span class="store-badge store-badge--env">{{ _("Development only") }}</span>
                 {% elif install_env == "prod" %}<span class="store-badge store-badge--env">{{ _("Production only") }}</span>{% endif %}
+                {% if sheet.model %}<a class="store-badge store-badge--config" href="#model">{{ _("Feature model") }}</a>{% endif %}
                 {% if sheet.refinement %}<span class="store-badge store-badge--config">{{ _("Refines %(feature)s", feature=sheet.refinement.base) }}</span>{% endif %}
             </div>
         </div>
@@ -38,6 +39,35 @@
                 <h2 class="store-section__title">{{ mk.icon("info") }}{{ _("About") }}</h2>
                 <p class="store-about">{{ feature.description or _("No description yet.") }}</p>
             </section>
+
+            {# The model the feature publishes, drawn as a feature diagram: a
+               filled dot is always there, a hollow one is optional. #}
+            {% set model = sheet.model %}
+            {% if model %}
+            <section class="store-section" id="model">
+                <h2 class="store-section__title">{{ mk.icon("sliders") }}{{ _("Feature model") }}</h2>
+                <p class="store-about">{{ _("What each product chooses when it takes %(feature)s.", feature=feature.short) }}</p>
+                <div class="store-model">
+                    <p class="store-model__root">{{ model.root }}</p>
+                    {{ mk.model_choices(model.choices) }}
+                    {% for rule in model.rules %}
+                    <p class="store-model__rule">{{ mk.icon("link", 14) }}<code class="store-code">{{ rule }}</code></p>
+                    {% endfor %}
+                    <p class="store-model__legend">
+                        <span><i class="store-model__dot store-model__dot--always"></i>{{ _("Always chosen") }}</span>
+                        <span><i class="store-model__dot"></i>{{ _("Can be left out") }}</span>
+                        <span><i class="store-model__swatch"></i>{{ _("Default") }}</span>
+                    </p>
+                </div>
+                <details class="store-model__source">
+                    <summary>{{ mk.icon("chevron-down", 14) }}{{ _("See it in UVL") }}</summary>
+                    <div class="store-terminal">
+                        <pre id="mk-model">{{ model.uvl }}</pre>
+                        {{ mk.copy_button("mk-model", _("Copy the model")) }}
+                    </div>
+                </details>
+            </section>
+            {% endif %}
 
             {% set rf = sheet.refinement %}
             {% if rf %}

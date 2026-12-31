@@ -29,6 +29,8 @@ from markupsafe import Markup
 
 from splent_framework.markdown import render_markdown
 
+from splent_io.splent_feature_marketplace.model import feature_model
+
 # The CLI's default forge (SPLENT_FORGE_HOST), where features live unless the
 # product names another.
 DEFAULT_FORGE_HOST = "git.splent.io"
@@ -459,6 +461,7 @@ class MarketplaceService:
             "dependencies": feature_dependencies(feature),
             "commands": feature_commands(feature),
             "settings": feature_settings(feature),
+            "model": feature_model(feature),
             "docker": feature_docker(feature),
             "extension": extension_points(feature),
             "refinement": refinement_of(feature),
@@ -671,6 +674,7 @@ def feature_settings(feature):
     without the framework's own, and claims nothing more about them.
     """
     settings = []
+    schema = _dict(feature.get("schema"))
     for item in feature.get("config") or []:
         if not isinstance(item, dict) or not item.get("key"):
             continue
@@ -684,7 +688,10 @@ def feature_settings(feature):
                 "default": default.replace("__PRODUCT__", "<product>"),
                 "per_product": "__PRODUCT__" in default,
                 "required": bool(item.get("required")),
-                "help": str(item.get("help") or "").strip(),
+                # What the comment above it says or, without one, its schema.
+                "help": str(
+                    item.get("help") or _dict(schema.get(item["key"])).get("help") or ""
+                ).strip(),
             }
         )
     if settings:

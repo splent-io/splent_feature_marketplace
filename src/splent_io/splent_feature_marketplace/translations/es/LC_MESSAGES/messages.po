@@ -866,3 +866,37 @@ msgstr "la más reciente es la %(version)s"
 #, python-format
 msgid "since %(version)s"
 msgstr "desde la %(version)s"
+
+msgid "Feature model"
+msgstr "Modelo de características"
+
+#, python-format
+msgid "What each product chooses when it takes %(feature)s."
+msgstr "Lo que elige cada producto cuando incluye %(feature)s."
+
+msgid "Always chosen"
+msgstr "Siempre se elige"
+
+msgid "See it in UVL"
+msgstr "Verlo en UVL"
+
+msgid "Copy the model"
+msgstr "Copiar el modelo"
+
+msgid "any of"
+msgstr "varios de"
+
+msgid "one of"
+msgstr "uno de"
+
+msgid "a size"
+msgstr "un tamaño"
+
+msgid "a number"
+msgstr "un número"
+
+msgid "a text"
+msgstr "un texto"
+
+msgid "Can be left out"
+msgstr "Se puede dejar fuera"

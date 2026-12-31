@@ -1,0 +1,34 @@
+
+msgid "Feature model"
+msgstr ""
+
+#, python-format
+msgid "What each product chooses when it takes %(feature)s."
+msgstr ""
+
+msgid "Always chosen"
+msgstr ""
+
+msgid "See it in UVL"
+msgstr ""
+
+msgid "Copy the model"
+msgstr ""
+
+msgid "any of"
+msgstr ""
+
+msgid "one of"
+msgstr ""
+
+msgid "a size"
+msgstr ""
+
+msgid "a number"
+msgstr ""
+
+msgid "a text"
+msgstr ""
+
+msgid "Can be left out"
+msgstr ""
