@@ -18,8 +18,15 @@
 <span class="store-mono{% if large %} store-mono--lg{% endif %}" aria-hidden="true">{{ (short or "?")[0] }}</span>
 {%- endmacro %}
 
+{# What a reader finds in a feature of each archetype. The contract's own
+   word (full, light...) stays in the address and in the documentation. An
+   archetype without a name here shows its own word. #}
+{% macro archetype_name(archetype) -%}
+{{ {"full": _("Pages and data"), "light": _("Pages"), "service": _("Service"), "config": _("Configuration")}.get(archetype, archetype) }}
+{%- endmacro %}
+
 {% macro archetype_badge(archetype) -%}
-{%- if archetype %}<span class="store-badge store-badge--{{ archetype }}">{{ archetype }}</span>{% endif -%}
+{%- if archetype %}<span class="store-badge store-badge--{{ archetype }}">{{ archetype_name(archetype) }}</span>{% endif -%}
 {%- endmacro %}
 
 {% macro version_pill(feature) -%}

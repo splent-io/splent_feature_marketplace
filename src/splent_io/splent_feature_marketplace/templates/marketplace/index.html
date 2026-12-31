@@ -1,7 +1,7 @@
 {% extends "public_base.html" %}
 {% import "marketplace/_macros.html" as mk %}
 
-{% block title %}{{ _("Marketplace") }}{% endblock %}
+{% block title %}{{ _("Features") }}{% endblock %}
 
 {# A search or a filter is a reader already at work: the hero shrinks to
    the search box, so the results start near the top of a phone. #}
@@ -36,12 +36,12 @@
 {% block content %}
 <div class="container store-toolbar">
     <div class="store-chiprow">
-        <span class="store-chiprow__label">{{ _("Archetype") }}</span>
+        <span class="store-chiprow__label">{{ _("Type") }}</span>
         <a class="store-chip {{ 'is-active' if not archetype }}"
            href="{{ url_for('marketplace.index', q=query or None, category=category) }}">{{ _("All") }}</a>
         {% for a in archetypes %}
         <a class="store-chip {{ 'is-active' if a == archetype }}"
-           href="{{ url_for('marketplace.index', q=query or None, archetype=a, category=category) }}">{{ a }}</a>
+           href="{{ url_for('marketplace.index', q=query or None, archetype=a, category=category) }}">{{ mk.archetype_name(a) }}</a>
         {% endfor %}
     </div>
     {% if categories %}

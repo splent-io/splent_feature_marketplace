@@ -11,9 +11,7 @@ def init_feature(app):
     register_service(app, "MarketplaceService", MarketplaceService)
     # Public storefront navigation: composed per-derivation by the theme from
     # the installed features (see splent_framework.nav.nav_registry).
-    register_nav_item(
-        key="marketplace", label="Marketplace", href="/features", order=10
-    )
+    register_nav_item(key="marketplace", label="Features", href="/features", order=10)
     register_nav_item(
         key="marketplace_spls",
         label="Product lines",

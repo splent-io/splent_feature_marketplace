@@ -464,8 +464,8 @@ msgstr "Repositorio"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:362
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:37
-msgid "Archetype"
-msgstr "Arquetipo"
+msgid "Type"
+msgstr "Tipo"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/detail.html:368
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:47
@@ -481,8 +481,8 @@ msgid "Tags"
 msgstr "Etiquetas"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:4
-msgid "Marketplace"
-msgstr "Marketplace"
+msgid "Features"
+msgstr "Features"
 
 #: src/splent_io/splent_feature_marketplace/templates/marketplace/index.html:13
 msgid "The SPLENT feature marketplace"
@@ -904,3 +904,15 @@ msgstr "un texto"
 
 msgid "Can be left out"
 msgstr "Se puede dejar fuera"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html
+msgid "Pages and data"
+msgstr "Páginas y datos"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html
+msgid "Pages"
+msgstr "Páginas"
+
+#: src/splent_io/splent_feature_marketplace/templates/marketplace/_macros.html
+msgid "Service"
+msgstr "Servicio"

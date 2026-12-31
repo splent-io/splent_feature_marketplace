@@ -74,7 +74,7 @@ def _trail(page):
 @pytest.mark.parametrize(
     "path, name",
     [
-        ("/features", "Marketplace"),
+        ("/features", "Features"),
         ("/spls", "Product lines"),
         ("/publish", "Publish your feature"),
         ("/features/events", "events"),
@@ -94,7 +94,7 @@ def test_a_feature_page_has_one_trail_naming_its_section(
 
     assert "store-crumbs" not in page
     assert page.count('class="block block-breadcrumb"') == 1
-    assert _trail(page) == [("Marketplace", "/features"), ("events", None)]
+    assert _trail(page) == [("Features", "/features"), ("events", None)]
 
 
 def test_the_releases_of_a_line_lead_back_to_the_lines(
@@ -108,9 +108,9 @@ def test_the_releases_of_a_line_lead_back_to_the_lines(
 def test_a_feature_named_like_the_section_keeps_the_way_back(
     test_client, self_named, deep_trail
 ):
-    """/features/marketplace read 'Home > Marketplace' with no link, as if
+    """/features/marketplace read 'Home > Features' with no link, as if
     the reader were on the list itself."""
     page = _page(test_client, "/features/marketplace")
 
-    assert _trail(page) == [("Marketplace", "/features"), ("marketplace", None)]
+    assert _trail(page) == [("Features", "/features"), ("marketplace", None)]
     assert _title(page) == f"marketplace{SEP}{_site(page)}"

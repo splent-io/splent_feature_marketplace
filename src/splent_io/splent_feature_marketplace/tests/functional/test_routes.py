@@ -341,3 +341,14 @@ def test_pypi_behind_the_tag_is_flagged(test_client, monkeypatch, sample_index):
     html = _detail(test_client, "events")
     assert "behind" in html
     assert "0.9.0" in html
+
+
+def test_the_type_of_a_feature_is_told_in_words(test_client, stub_index):
+    """The filters read 'full' and 'light', the contract's own words, which
+    tell a visitor nothing. The address keeps them."""
+    html = _html(test_client.get("/features"))
+
+    chips = re.findall(r'<a class="store-chip[^>]*>([^<]+)</a>', html)
+    assert {"Pages and data", "Pages", "Service"} <= set(chips)
+    assert not {"full", "light", "service"} & set(chips)
+    assert "archetype=light" in html
