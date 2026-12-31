@@ -10,6 +10,7 @@ import re
 from urllib.parse import urlparse
 
 import pytest
+from flask import url_for
 
 
 def _html(response):
@@ -240,9 +241,13 @@ def test_a_unique_short_name_keeps_its_short_link(test_client, stub_index):
 def test_spl_names_link_to_their_page_when_the_registry_is_installed(
     test_client, stub_index
 ):
-    installed = "spl_registry.detail" in test_client.application.view_functions
-    html = _html(test_client.get("/spls"))
-    assert ('href="/spls/cms_spl"' in html) is installed
+    app = test_client.application
+    if "spl_registry.detail" not in app.view_functions:
+        assert 'href="/spls/cms_spl"' not in _html(test_client.get("/spls"))
+        return
+    with app.test_request_context():
+        page = url_for("spl_registry.detail", name="cms_spl")
+    assert f'href="{page}"' in _html(test_client.get("/spls"))
 
 
 @pytest.mark.parametrize(

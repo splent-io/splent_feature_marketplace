@@ -14,6 +14,8 @@ import re
 
 import pytest
 
+from splent_io.splent_feature_marketplace.routes import spl_link
+
 
 def _html(response):
     assert response.status_code == 200
@@ -239,8 +241,8 @@ def test_product_lines_say_how_the_feature_is_included(test_client, full_index):
     lines = _section(_html(test_client.get("/features/events")), "product-lines")
     assert "cms_spl" in lines
     assert "Optional" in lines
-    installed = "spl_registry.detail" in test_client.application.view_functions
-    expected = "/spls/cms_spl" if installed else "/spls#spl-cms_spl"
+    with test_client.application.test_request_context():
+        expected = spl_link("cms_spl")
     assert f'href="{expected}"' in lines
 
 
